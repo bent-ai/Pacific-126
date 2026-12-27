@@ -22,6 +22,52 @@ export function stationAt(points, x, y) {
   return station;
 }
 
+// Three centred moving averages suppress the sub-pixel turns of the
+// overview without straightening the actual road in the simulation.
+function smooth(values, radius) {
+  const last = values.length - 1;
+  let buffer = new Float64Array(values.length);
+  for (let k = 0; k < 3; k++) {
+    let sum = 0;
+    for (let i = -radius; i <= radius; i++) sum += values[Math.max(0, i)];
+    for (let i = 0; i <= last; i++) {
+      buffer[i] = sum / (2 * radius + 1);
+      sum += values[Math.min(last, i+radius+1)] - values[Math.max(0, i-radius)];
+    }
+    [values, buffer] = [buffer, values];
+  }
+  return values;
+}
+
+export function mapGeometry(route, start, end, width, height) {
+  const count = 480, span = end - start, pad = Math.min(64, width * .145);
+  const road = new Float64Array(count+1), coast = new Float64Array(count+1);
+  for (let i = 0; i <= count; i++) {
+    const p = route.at(start + span * i / count);
+    road[i] = p.x;
+    coast[i] = p.coast;
+  }
+  const zoom = clamp((span - 1050) / 30000, 0, 1);
+  const radius = Math.round(5 + zoom * 7);
+  const centre = smooth(road, radius), shore = smooth(coast, radius);
+  const min = Math.min(...centre), max = Math.max(...centre);
+  const cross = Math.min((width - 2*pad) / span * (1.4 + 3.6 * zoom), height * .36 / Math.max(1, max-min));
+  const line = Array.from(centre, (v,i) => ({
+    s:start + span * i / count,
+    x:pad + (width-2*pad) * i / count,
+    y:height * .51 + (v - (min+max)*.5) * cross,
+    offset:Math.max(16, shore[i] * cross)
+  }));
+  // Use the exact displayed geometry for the pins, preview and click target.
+  const place = s => {
+    const n = clamp((s-start) * count / span, 0, count);
+    const i = Math.min(count-1, Math.floor(n)), t = n-i;
+    const a = line[i], b = line[i+1];
+    return [a.x + t*(b.x-a.x), a.y + t*(b.y-a.y)];
+  };
+  return {line,place,pad};
+}
+
 // Orient the course left to right. Sample the same centreline, coastline and
 // named sectors as the driving engine. A fitted view keeps the convoy in frame.
 function chart(canvas, route, drivers, full) {
@@ -37,32 +83,15 @@ function chart(canvas, route, drivers, full) {
   const from = Math.min(...drivers.map(d => d.s)), to = Math.max(...drivers.map(d => d.s));
   const span = full ? route.length : Math.min(route.length, Math.max(1050, (to - from) * 1.25));
   const start = clamp((from + to - span) / 2, 0, route.length - span), end = start + span;
-  const a = route.at(start), b = route.at(end);
-  const pad = Math.min(64, width * .145);
-  const scale = (width - 2 * pad) / (a.z - b.z);
-  const samples = [];
-  let min = Infinity, max = -Infinity;
-  for (let i = 0; i <= 480; i++) {
-    const p = route.at(start + i * span / 480);
-    min = Math.min(min, p.x);
-    max = Math.max(max, p.x);
-    samples.push(p);
-  }
-  const cross = Math.min(scale * (span > 15000 ? 5 : 1.4), height * .36 / Math.max(1, max - min));
-  const x = p => pad + (a.z - p.z) * scale;
-  const y = p => height * .51 + (p.x - (min + max) * .5) * cross;
-  const place = s => {
-    const p = route.at(clamp(s, start, end));
-    return [x(p), y(p)];
-  };
+  const {line,place,pad} = mapGeometry(route, start, end, width, height);
   const path = new Path2D(), shore = new Path2D();
-  const edge = p => y(p) - Math.max(14, p.coast * cross);
-  shore.moveTo(-2, edge(a));
-  for (const p of samples) {
-    path.lineTo(x(p), y(p));
-    shore.lineTo(x(p), edge(p));
+  const edge = p => p.y - p.offset;
+  shore.moveTo(-2, edge(line[0]));
+  for (const p of line) {
+    path.lineTo(p.x, p.y);
+    shore.lineTo(p.x, edge(p));
   }
-  shore.lineTo(width + 2, edge(b));
+  shore.lineTo(width + 2, edge(line.at(-1)));
   shore.lineTo(width + 2, -2);
   shore.lineTo(-2, -2);
   shore.closePath();
@@ -108,7 +137,6 @@ function chart(canvas, route, drivers, full) {
     ctx.fillStyle = '#c5d1ce';
     ctx.fillText(name || km(s), clamp(px, 42, width - 42), height - 19);
   }
-  const line = samples.map(p => ({s:p.s, x:x(p), y:y(p)}));
   return {ctx, place, width, height, start, end, line};
 }
 

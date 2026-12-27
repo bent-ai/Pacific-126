@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import * as PacificWeather from '../public/assets/coast-weather.js';
+import {mapGeometry, stationAt} from '../public/assets/convoy-map.js';
 
 // Isolate the real route, mesh generators and vehicle physics from the WebGL startup.
 const code = readFileSync(new URL('../public/assets/game.js', import.meta.url), 'utf8')
@@ -24,6 +25,18 @@ const { Route, Car, buildBridge, fillRoad, widths, columns, stride, chunk } = ru
 );
 
 const route = new Route();
+for (const [start,end] of [[0,route.length],[0,1050],[83000,84050],[6540,64580]]) {
+  const {line,place}=mapGeometry(route,start,end,740,360);
+  for(let j=0;j<=1000;j++){
+    const s=start+(end-start)*j/1000;
+    assert(Math.abs(stationAt(line,...place(s))-s)<.001);
+  }
+  if (start===0 && end===route.length) {
+    const bends=line.slice(1,-1).map((p,i)=>Math.abs(line[i].y-2*p.y+line[i+2].y));
+    assert(Math.max(...bends)<.25);
+  }
+}
+console.log('PASS: smooth overview, marker alignment and 4,004 click-to-distance round trips');
 const car = new Car(route);
 assert.equal(route.length, 126000);
 assert.equal(route.bridges.length, 5);
