@@ -24,7 +24,13 @@ Open [localhost:8080](http://localhost:8080/) in a WebGL 2 browser. Try [lower g
 3. Press **Esc → Multiplayer** for player status, speed and round-trip latency. The host can change traffic density, rain, night, password and room lock. A locked room blocks new joins. If the host leaves, the next driver becomes host. Empty rooms disappear.
 4. Open **Paint garage** to choose one of eight finishes and customize the color. Applied paint is stored locally and visible to other drivers.
 5. Press **N** for media. Your car slows and becomes translucent to others. It returns to normal over three seconds after you select Drive.
-6. Press **M** or select **Map**. Switch between the convoy and the full route. Driver locations refresh every 200 ms from the room stream. Select another driver's marker or row to move nearby. If both lanes are blocked, the map stays open. Your car keeps its original speed and gear and returns to normal simulation speed over three seconds. Other drivers and traffic keep moving while you are in ghost mode.
+6. Driver locations refresh every 200 ms from the room stream. On the map, select another driver's marker or row to move nearby. Other drivers and traffic keep moving while you are in ghost mode.
+
+## Route map
+
+Press **M** or select **Map** in solo or multiplayer. Click or tap anywhere on the map to jump to the nearest point on the road. Hover to preview the distance. Switch between the full route and a closer view. Solo drivers can also pick a named destination. With the map canvas focused, use the arrow keys, Home or End to choose a distance and Enter to jump.
+
+The game checks both forward lanes and nearby positions before placing your car. If there is no clear space, the map stays open. Your car keeps its speed and gear while the simulation returns to normal speed over three seconds.
 
 Players do not collide with each other. AI traffic runs around the host. Guests far from the host may see empty roads. Guest collisions with AI affect their own car locally. Keep the host tab active for smooth traffic.
 

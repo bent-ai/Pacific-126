@@ -30,7 +30,7 @@ export function installTraffic(game, clock = () => performance.now()) {
   const adapter = traffic.convoy = {
     get guest() { return role === 'guest'; },
     get hostGhost() { return role === 'host' && ghost(); },
-    get grace() { return role !== 'solo' && (ghost() || clock() < graceUntil); },
+    get grace() { return !!game.arrivalBlocked || (role !== 'solo' && (ghost() || clock() < graceUntil)); },
     drivers: [],
     guestLanes
   };
@@ -67,7 +67,9 @@ export function installTraffic(game, clock = () => performance.now()) {
     const now = clock();
     if (adapter.hostGhost) {
       // A paused car remains a stationary obstacle. A media ghost does not.
-      const media = game.media?.active || game.media?.ghost;
+      // A car returning from the map has already claimed a landing space.
+      // Let following traffic brake while contact is still disabled.
+      const media = game.media?.active || (game.media?.ghost && !game.arrivalBlocked);
       const driver = {s:game.car.s, lateral:media?100:game.car.lateral, yaw:game.car.yaw, speed:0};
       const dt = Math.min(.75, Math.max(0, now - lastPack) * .001);
       const count = Math.ceil(dt * 120);

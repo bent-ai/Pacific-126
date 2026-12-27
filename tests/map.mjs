@@ -1,8 +1,22 @@
 import assert from 'node:assert/strict';
-import {captureDrive, findLanding, land, overlaps} from '../public/assets/convoy-landing.js';
-import {pinPoint} from '../public/assets/convoy-map.js';
+import {captureDrive, findLanding, findRoadLanding, land, overlaps} from '../public/assets/convoy-landing.js';
+import {pinPoint, stationAt} from '../public/assets/convoy-map.js';
 
 const road = 126000;
+const bends = [{x:0,y:0,s:0},{x:50,y:50,s:24000},{x:100,y:0,s:road}];
+assert.equal(stationAt(bends, 25, 25),12000);
+assert.equal(stationAt(bends, 75, 25),75000);
+assert.equal(stationAt(bends, -40, -20),0);
+assert.equal(stationAt(bends, 130, 5),road);
+assert.equal(stationAt(bends, 50, 90),24000);
+assert.deepEqual(findRoadLanding(48000,1.84,[{s:48000,lateral:1.84}],road),{s:48000,lateral:5.52});
+assert.equal(findRoadLanding(Infinity,1.84,[],road),null);
+for(let s=0;s<=road;s+=10){
+  const spot=findRoadLanding(s,1.84,[],road);
+  assert.equal(spot.s,Math.min(s,road-8));
+  assert.equal(spot.lateral,1.84);
+}
+console.log('PASS: map projection and direct jumps along the full route');
 for (const s of [-10, 0, 12, 46380, 125997, 126000]) {
   for (const lateral of [1.84, 5.52, 3.68, -1.84]) {
     const target = {s, lateral, speed:52, yaw:0};

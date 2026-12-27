@@ -14,13 +14,18 @@ export function overlaps(s, lateral, car) {
 }
 
 export function findLanding(target, obstacles, length) {
-  const [side, other] = target.lateral > 3.68 ? [inner, outer] : [outer, inner];
-  const near = Math.max(0, Math.min(length - 8, target.s));
+  return findRoadLanding(target.s, target.lateral > 3.68 ? inner : outer, [target, ...obstacles], length);
+}
+
+export function findRoadLanding(station, lane, obstacles, length) {
+  if (!Number.isFinite(station)) return null;
+  const [side, other] = lane > 3.68 ? [outer, inner] : [inner, outer];
+  const near = Math.max(0, Math.min(length - 8, station));
   for (const offset of [0, -9, 9, -18, 18, -27, 27, -36, 36, -45, 45]) {
     const s = near + offset;
     if (s < 0 || s > length - 8) continue;
     for (const lateral of [side, other]) {
-      if (!overlaps(s, lateral, target) && !obstacles.some(car => overlaps(s, lateral, car)))
+      if (!obstacles.some(car => overlaps(s, lateral, car)))
         return {s, lateral};
     }
   }

@@ -63,7 +63,7 @@
 #settings .drive-weather:has(#driveRain:disabled){display:none}
 #cvStack{position:fixed;left:max(15px,env(safe-area-inset-left));top:60px;z-index:4;pointer-events:none}
 #cvStack #cvHud{position:static}
-#cvHud[hidden]+#cvMapKey,.hud-off #cvStack,.pcm-active #cvStack{display:none}
+#cvStack[hidden],.hud-off #cvStack,.pcm-active #cvStack{display:none}
 #cvMapKey{pointer-events:auto;display:flex;align-items:center;gap:7px;cursor:pointer;color:#f6f8fc;background:#0b1019d9;border:1px solid #ffffff25;border-radius:7px;margin-top:6px;padding:6px 9px;font:600 13px system-ui}
 #cvMapKey svg{color:#ffce4a}
 #cvMapKey kbd{font:600 11px system-ui;border:1px solid #ffffff4a;padding:1px 4px;border-radius:4px}
@@ -87,7 +87,17 @@
 #cvMap #cvMapClose:hover{background:#ffffff19}
 #cvMap .cm-body{display:grid;grid-template-columns:minmax(0,1fr) clamp(224px,26%,294px);border-block:1px solid #ffffff1c;height:clamp(230px,62dvh,565px)}
 #cvMap .cm-plot{position:relative;overflow:hidden;background:#162325}
-#cvMap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#cvMap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:manipulation}
+#cvMap canvas:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+#cvMap .cm-location,#cvDestination{pointer-events:none}
+#cvDestination{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:3px solid #111920;box-shadow:0 0 0 2px #fff;z-index:2}
+#cvDestination b{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;background:#fff;color:#0b141d;font-weight:700;white-space:nowrap;border-radius:6px;padding:5px 9px;box-shadow:0 3px 12px #0006;font-size:13px}
+#cvMap [hidden]{display:none!important}
+#cvStops>div:last-child{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#424956 transparent}
+#cvMap #cvStops button{display:flex;justify-content:space-between;align-items:center;gap:4px;width:100%;border-top:1px solid #ffffff12;border-radius:0;padding:12px 16px;text-align:left;font-weight:600}
+#cvMap #cvStops button span{color:#b5c2cf;white-space:nowrap;font:500 13px system-ui}
+#cvMap #cvStops button:is(:hover,:focus-visible){background:#ffffff10;color:var(--gold)}
+@media(max-width:740px){#cvMap #cvStops button{padding:9px 8px;font-size:12px}#cvMap #cvStops button span{font-size:11px}#cvDestination b{font-size:11px}}
 #cvMap .cm-location{position:absolute;left:22px;top:18px;display:grid;gap:2px;color:white;font-size:18px;text-shadow:0 2px 5px #000}
 #cvMap .cm-location span{font-size:13px;color:#d0dce8}
 #cvMap .cm-pin{position:absolute;transform:translate(-50%,-50%);color:white;background:#10151c;border:2px solid var(--driver);border-radius:50%;font:bold 13px system-ui;width:40px;height:40px;padding:0;box-shadow:0 2px 12px #0009;transition:background .14s,color .14s}

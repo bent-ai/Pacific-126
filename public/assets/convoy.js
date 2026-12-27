@@ -1,7 +1,7 @@
 import {installTraffic} from './convoy-traffic.js';
 import {createCars,CAR_COLORS} from './convoy-cars.js';
 import {installMap} from './convoy-map.js';
-import {findLanding, land, overlaps} from './convoy-landing.js';
+import {captureDrive, findLanding, findRoadLanding, land, overlaps} from './convoy-landing.js';
 
 const byId=id=>document.getElementById(id);
 const valid=code=>/^[A-F0-9]{8}$/.test(code);
@@ -15,8 +15,9 @@ export function attachConvoy(game,loadGLB){
     <div id="cvLive" hidden>
       <div class="cv-row"><button type="button" id="cvCopy">Copy invite</button>
         <button type="button" id="cvCatch">Regroup</button><button type="button" id="cvLeave">Leave</button></div>
-      <div id="cvInfo"></div><button type="button" id="cvMenuMap">Route map · M</button>
+      <div id="cvInfo"></div>
     </div>
+    <button type="button" id="cvMenuMap">Route map · M</button>
     </div>`);
   document.body.insertAdjacentHTML('beforeend',`<div id="cvStack"><div id="cvHud" hidden></div>
     <button id="cvMapKey" type="button" aria-label="Route map (M)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/></svg>Map <kbd>M</kbd></button></div><div id="cvTags"></div>
@@ -152,16 +153,21 @@ export function attachConvoy(game,loadGLB){
     return cars;
   }
   function jumpTo(id,drive){
+    if(Number.isFinite(id?.station)){
+      return arrive(findRoadLanding(id.station,game.car.lateral,obstacles(),game.route.length),drive);
+    }
     const peer=peers.get(id);
     if(!peer || !me || socket?.readyState!==1)return 'Driver unavailable. Select another driver.';
     if(performance.now()-peer.last.at>1100)return 'Waiting for a fresh position. Try again.';
     const target=peer.last;
     // Joining a room keeps the familiar staggered start behind the lead car.
     const near=drive?target:{...target,s:target.s-10};
-    const spot=findLanding(near,obstacles(),game.route.length);
+    return arrive(findLanding(near,obstacles(),game.route.length),drive);
+  }
+  function arrive(spot,drive){
     if(!spot)return 'No clear lane nearby. Try again in a moment.';
     land(game,spot,drive);
-    if(role==='host' && Math.abs(spot.s-game.traffic._station)>12)game.resetTraffic();
+    if(role!=='guest' && Math.abs(spot.s-game.traffic._station)>12)game.resetTraffic();
     if(game.paused)game.panel.show();
     if(drive){
       // Two clients can select the same free slot before the next frame
@@ -178,7 +184,21 @@ export function attachConvoy(game,loadGLB){
           }
         }
         // Keep contacts disabled until clear, including delayed traffic packets.
-        return game.media.driveRate<1 || obstacles().some(c=>overlaps(s,lateral,c));
+        if(game.media.driveRate<1)return true;
+        const nearby=obstacles();
+        const blocking=nearby.find(c=>overlaps(s,lateral,c));
+        if(!blocking)return false;
+        // A queue can close around a stopped arrival. Recheck both lanes
+        // instead of leaving two stationary vehicles in a permanent ghost.
+        if(Math.abs(game.car.speed)<.5 && Math.abs(blocking.speed||0)<.5){
+          const next=findRoadLanding(s,lateral,nearby,game.route.length);
+          if(next){
+            land(game,next,captureDrive(game.car));
+            transmit();
+            return false;
+          }
+        }
+        return true;
       };
     }
     transmit();
@@ -360,9 +380,9 @@ export function attachConvoy(game,loadGLB){
   addEventListener('pageshow',e=>{if(e.persisted&&room&&!socket)connect(room,true)});
   game.convoyClock=traffic.advance;
   game.convoyFrame=()=>{
-    if(!me)return;
     if(game.arrivalBlocked && !game.media.active && !game.arrivalBlocked())
       game.arrivalBlocked=null;
+    if(!me)return;
     const now=performance.now(),target=now-105,visible=[];
     for(const {samples,pose} of peers.values()){
       while(samples.length>1 && samples[1].at<=target)samples.shift();
@@ -381,8 +401,9 @@ export function attachConvoy(game,loadGLB){
     updateCars?.(visible);
   };
   game.convoyLabels=()=>{
-    if(!me)return;
     const now=performance.now(), show=!game.paused&&!game.media?.active&&!document.body.classList.contains('hud-off');
+    byId('cvStack').hidden=!show;
+    if(!me)return;
     hud.hidden=!show;
     const lines=[];
     for(const {tag,pose,last} of peers.values()){

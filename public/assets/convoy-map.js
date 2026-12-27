@@ -5,6 +5,23 @@ const km = s => (Math.max(0, s) / 1000).toFixed(2) + ' km';
 const distance = s => (s < 0 ? '−' : '+') + (Math.abs(s) < 1000 ? Math.round(Math.abs(s)) + ' m' : km(Math.abs(s)));
 const text = (node, value) => { if (node.textContent !== value) node.textContent = value; };
 
+// Snap a map click to the nearest segment of the polyline actually drawn,
+// then recover the distance along the road, including on tight bends.
+export function stationAt(points, x, y) {
+  let station = points[0].s, best = Infinity;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i-1], b = points[i];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const t = clamp(((x-a.x)*dx + (y-a.y)*dy) / (dx*dx + dy*dy || 1), 0, 1);
+    const d = (x-a.x-t*dx)**2 + (y-a.y-t*dy)**2;
+    if (d < best) {
+      best = d;
+      station = a.s + t * (b.s - a.s);
+    }
+  }
+  return station;
+}
+
 // Orient the course left to right. Sample the same centreline, coastline and
 // named sectors as the driving engine. A fitted view keeps the convoy in frame.
 function chart(canvas, route, drivers, full) {
@@ -91,7 +108,8 @@ function chart(canvas, route, drivers, full) {
     ctx.fillStyle = '#c5d1ce';
     ctx.fillText(name || km(s), clamp(px, 42, width - 42), height - 19);
   }
-  return {ctx, place, width, height};
+  const line = samples.map(p => ({s:p.s, x:x(p), y:y(p)}));
+  return {ctx, place, width, height, start, end, line};
 }
 
 // Fan out overlapping labels, while each leader ends at the exact road position.
@@ -127,11 +145,13 @@ export function installMap(game, getDrivers, jump, colors) {
       </header>
       <div class="cm-body">
         <section class="cm-plot" aria-label="Route positions">
-          <canvas aria-hidden="true"></canvas>
+          <canvas tabindex="0" role="slider" aria-label="Destination in kilometres. Use arrow keys to select and Enter to teleport."></canvas>
           <div class="cm-location"><strong></strong><span></span></div>
+          <div id="cvDestination" hidden><b></b></div>
           <div id="cvPins"></div>
         </section>
         <aside><div class="cm-title"><b>Drivers</b><span></span></div><div id="cvMapRows"></div></aside>
+        <aside id="cvStops" hidden><div class="cm-title"><b>Destinations</b><span>126 km</span></div><div></div></aside>
       </div>
       <footer><span id="cvMapHint" role="status"></span><button id="cvMapBack">Drive</button></footer>
     </dialog>`);
@@ -140,12 +160,54 @@ export function installMap(game, getDrivers, jump, colors) {
   const fit = el('#cvFit'), all = el('#cvFull'), hint = el('#cvMapHint');
   const back = el('#cvMapBack'), canvas = el('canvas'), pins = el('#cvPins'), list = el('#cvMapRows');
   const buttons = new Map();
-  let full = false, timer, drive, waiting, error, paused;
+  const stops = el('#cvStops'), destination = el('#cvDestination');
+  let full = false, timer, drive, waiting, error, paused, view, chosen, solo;
+
+  for (const {name,s} of game.route.sectors) {
+    const stop = document.createElement('button');
+    stop.append(name);
+    const amount = document.createElement('span');
+    amount.textContent = (s/1000).toFixed(1) + ' km';
+    stop.append(amount);
+    stop.onclick = () => select({station:s});
+    stops.lastElementChild.append(stop);
+  }
+  function preview(s) {
+    chosen = s;
+    destination.hidden = !Number.isFinite(s);
+    canvas.setAttribute('aria-valuenow', (clamp(s ?? game.car.s,view.start,view.end)/1000).toFixed(2));
+    if (destination.hidden) return;
+    const [x,y] = view.place(s);
+    destination.style.left = x + 'px';
+    destination.style.top = y + 'px';
+    destination.firstChild.textContent = km(s);
+  }
+  function picked(e) {
+    const rect = canvas.getBoundingClientRect();
+    return stationAt(view.line, e.clientX-rect.left, e.clientY-rect.top);
+  }
+  canvas.onpointermove = e => { if (!waiting) preview(picked(e)); };
+  canvas.onpointerleave = () => { if (!waiting) preview(null); };
+  canvas.onclick = e => select({station:picked(e)});
+  canvas.onkeydown = e => {
+    let s = chosen ?? game.car.s;
+    const step = e.shiftKey ? 1000 : 100;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') s -= step;
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') s += step;
+    else if (e.key === 'Home') s = view.start;
+    else if (e.key === 'End') s = view.end;
+    else if (e.key === 'Enter' || e.key === ' ') {e.preventDefault(); select({station:s}); return}
+    else return;
+    e.preventDefault();
+    preview(clamp(s, view.start, view.end));
+  };
+  canvas.onblur = () => { if (!waiting) preview(null); };
 
   function select(id) {
     if (!dialog.open) return;
     if (game.media.mode !== 'open') {
       waiting = id;
+      if (Number.isFinite(id.station)) preview(id.station);
       draw();
       return;
     }
@@ -186,6 +248,12 @@ export function installMap(game, getDrivers, jump, colors) {
   function draw() {
     if (!dialog.open || !canvas.clientWidth) return;
     const drivers = getDrivers(), me = drivers[0];
+    if (solo !== !me.id) {
+      solo = !me.id;
+      full = solo;
+      stops.hidden = !solo;
+      list.parentElement.hidden = solo;
+    }
     for (const [id, pair] of buttons) {
       if (!drivers.some(d => d.id === id)) {
         pair.pin.remove(); pair.row.remove(); buttons.delete(id);
@@ -194,12 +262,16 @@ export function installMap(game, getDrivers, jump, colors) {
     text(el('.cm-location strong'), game.route.sector(me.s).name);
     text(el('.cm-location span'), km(me.s) + ' / 126 km');
     text(el('.cm-title span'), me.id ? drivers.length + ' / 8' : 'Solo');
-    text(hint, waiting ? 'Joining P' + waiting + '…' : error ||
-      (drivers.length > 1 ? 'Select a driver to teleport beside them.' : me.id ? 'Waiting for other drivers.' : 'Join a room to drive with friends.'));
+    const pending = Number.isFinite(waiting?.station) ? 'Going to ' + km(waiting.station) + '…' : 'Joining P' + waiting + '…';
+    text(hint, waiting ? pending : error || (solo ? 'Select a point on the map or a destination to teleport.' : 'Select a point on the map or a driver to teleport.'));
     text(fit, me.id ? 'Convoy' : 'Nearby');
     fit.setAttribute('aria-pressed', !full);
     all.setAttribute('aria-pressed', full);
-    const {ctx, place, width, height} = chart(canvas, game.route, drivers, full);
+    view = chart(canvas, game.route, drivers, full);
+    canvas.setAttribute('aria-valuemin', view.start / 1000);
+    canvas.setAttribute('aria-valuemax', view.end / 1000);
+    preview(chosen);
+    const {ctx, place, width, height} = view;
     const used = [];
     for (const d of drivers) {
       const {pin, row, color} = buttons.get(d.id) || create(d);
@@ -222,7 +294,7 @@ export function installMap(game, getDrivers, jump, colors) {
   }
   const panel = {
     show() {
-      waiting = 0; error = '';
+      waiting = 0; error = ''; chosen = null;
       text(back, paused ? 'Back' : 'Drive');
       dialog.showModal();
       draw();
@@ -246,8 +318,8 @@ export function installMap(game, getDrivers, jump, colors) {
     if (paused) game.pause(false);
     game.media.enter(panel, paused);
   }
-  fit.onclick = () => {full = false; draw()};
-  all.onclick = () => {full = true; draw()};
+  fit.onclick = () => {full = false; chosen = null; draw()};
+  all.onclick = () => {full = true; chosen = null; draw()};
   el('#cvMapClose').onclick = back.onclick = close;
   dialog.oncancel = e => {e.preventDefault(); close()};
   dialog.onkeydown = e => {
