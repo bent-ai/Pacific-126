@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import * as PacificWeather from '../public/assets/coast-weather.js';
 import {mapGeometry, stationAt} from '../public/assets/convoy-map.js';
+import {groupPlots} from '../public/assets/map-landscape.js';
 
 // Isolate the real route, mesh generators and vehicle physics from the WebGL startup.
 const code = readFileSync(new URL('../public/assets/game.js', import.meta.url), 'utf8')
@@ -27,6 +28,12 @@ const { Route, Car, buildBridge, fillRoad, widths, columns, stride, chunk } = ru
 const route = new Route();
 for (const [start,end] of [[0,route.length],[0,1050],[83000,84050],[6540,64580]]) {
   const {line,place}=mapGeometry(route,start,end,740,360);
+  for(const plots of [route.districts.homes,route.districts.fields]) {
+    const clusters=groupPlots(plots,line,55);
+    const displayed=plots.filter(p=>p.s>=start&&p.s<=end);
+    assert.equal(clusters.reduce((sum,c)=>sum+c.count,0),displayed.length);
+    for(const c of clusters)assert(displayed.includes(c.plot));
+  }
   for(let j=0;j<=1000;j++){
     const s=start+(end-start)*j/1000;
     assert(Math.abs(stationAt(line,...place(s))-s)<.001);
@@ -37,6 +44,7 @@ for (const [start,end] of [[0,route.length],[0,1050],[83000,84050],[6540,64580]]
   }
 }
 console.log('PASS: smooth overview, marker alignment and 4,004 click-to-distance round trips');
+console.log('PASS: real plot locations across zoom levels:',route.districts.homes.length,'homes and',route.districts.fields.length,'fields');
 const car = new Car(route);
 assert.equal(route.length, 126000);
 assert.equal(route.bridges.length, 5);

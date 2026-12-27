@@ -1,4 +1,5 @@
 import {captureDrive} from './convoy-landing.js';
+import {landscape} from './map-landscape.js';
 
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 const km = s => (Math.max(0, s) / 1000).toFixed(2) + ' km';
@@ -70,7 +71,7 @@ export function mapGeometry(route, start, end, width, height) {
 
 // Orient the course left to right. Sample the same centreline, coastline and
 // named sectors as the driving engine. A fitted view keeps the convoy in frame.
-function chart(canvas, route, drivers, full) {
+function chart(canvas, route, drivers, full, previous) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   const ratio = Math.min(2, window.devicePixelRatio || 1);
   const pixelWidth = Math.round(width * ratio), pixelHeight = Math.round(height * ratio);
@@ -78,66 +79,62 @@ function chart(canvas, route, drivers, full) {
     canvas.width = pixelWidth;
     canvas.height = pixelHeight;
   }
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const output = canvas.getContext('2d');
+  output.setTransform(ratio, 0, 0, ratio, 0, 0);
   const from = Math.min(...drivers.map(d => d.s)), to = Math.max(...drivers.map(d => d.s));
   const span = full ? route.length : Math.min(route.length, Math.max(1050, (to - from) * 1.25));
   const start = clamp((from + to - span) / 2, 0, route.length - span), end = start + span;
+  // Keep the scenery separate so refreshing the players only redraws the
+  // symbols when the map bounds are unchanged.
+  if (previous && previous.start===start && previous.end===end &&
+      previous.width===width && previous.height===height && previous.ratio===ratio) {
+    output.drawImage(previous.base,0,0,width,height);
+    return previous;
+  }
+  const base = previous?.base || document.createElement('canvas');
+  if (base.width!==pixelWidth || base.height!==pixelHeight) {
+    base.width=pixelWidth;
+    base.height=pixelHeight;
+  }
+  const ctx=base.getContext('2d');
+  ctx.setTransform(ratio,0,0,ratio,0,0);
   const {line,place,pad} = mapGeometry(route, start, end, width, height);
-  const path = new Path2D(), shore = new Path2D();
-  const edge = p => p.y - p.offset;
-  shore.moveTo(-2, edge(line[0]));
-  for (const p of line) {
-    path.lineTo(p.x, p.y);
-    shore.lineTo(p.x, edge(p));
-  }
-  shore.lineTo(width + 2, edge(line.at(-1)));
-  shore.lineTo(width + 2, -2);
-  shore.lineTo(-2, -2);
-  shore.closePath();
-  ctx.fillStyle = '#1a2928';
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#102331';
-  ctx.fill(shore);
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = '#40606b';
-  ctx.stroke(shore);
-  // Low contrast relief and grid stay below the interactive driver layer.
-  ctx.strokeStyle = '#badac413';
-  for (let i = 0; i < height / 10 + 3; i++) {
-    ctx.beginPath();
-    for (let vx = -5; vx <= width + 5; vx += 4) {
-      const u = vx / width;
-      const vy = height * .48 + i * 10 + 15 * Math.sin(u * 9 + i * .22) + 6 * Math.sin(u * 26 + i * .14);
-      ctx.lineTo(vx, vy);
-    }
-    ctx.stroke();
-  }
-  ctx.strokeStyle = '#bbd7ed0d';
-  ctx.beginPath();
-  for (let i = .5; i < width; i += 48) {ctx.moveTo(i, 0); ctx.lineTo(i, height)}
-  for (let i = .5; i < height; i += 48) {ctx.moveTo(0, i); ctx.lineTo(width, i)}
-  ctx.stroke();
+  const path = new Path2D();
+  for(const p of line)path.lineTo(p.x,p.y);
+  landscape(ctx,route,line,place,width,height);
   ctx.lineCap = ctx.lineJoin = 'round';
-  for (const [color, weight] of [['#080e13',10], ['#66706d',7], ['#ffcf50',4]]) {
+  for (const [color, weight] of [['#f3f1cf',12], ['#25393c',9], ['#ffc33b',4.5]]) {
     ctx.lineWidth = weight;
     ctx.strokeStyle = color;
     ctx.stroke(path);
   }
+  for(const {s} of route.bridges) {
+    if(s<start || s>end)continue;
+    const [px,py]=place(s);
+    const step=span/100;
+    const [ax,ay]=place(s-step), [bx,by]=place(s+step);
+    ctx.save();ctx.translate(px,py);ctx.rotate(Math.atan2(by-ay,bx-ax));
+    for(const sign of [-1,1]) {
+      ctx.fillStyle='#38484c';ctx.fillRect(-8,sign*5-1,16,2);
+      ctx.fillStyle='#fcf3dc';ctx.fillRect(-9,sign*5-1.8,3,3.6);ctx.fillRect(6,sign*5-1.8,3,3.6);
+    }
+    ctx.restore();
+  }
   ctx.font = '600 12px system-ui';
   ctx.textAlign = 'center';
   const points = [{s:start}, ...route.sectors.filter(d => d.s > start && d.s < end), {s:end}];
-  let previous = -Infinity;
+  let lastLabel = -Infinity;
   for (const {s, name} of points) {
     const [px, py] = place(s);
     ctx.fillStyle = '#fff1b8';
     ctx.beginPath(); ctx.arc(px, py, name ? 2.2 : 4.5, 0, Math.PI*2); ctx.fill();
-    if (px - previous < 114 || (name && width - pad - px < 114) || height < 245) continue;
-    previous = px;
-    ctx.fillStyle = '#c5d1ce';
+    if (px - lastLabel < 114 || (name && width - pad - px < 114) || height < 245) continue;
+    lastLabel = px;
+    ctx.fillStyle = '#203f35';
     ctx.fillText(name || km(s), clamp(px, 42, width - 42), height - 19);
   }
-  return {ctx, place, width, height, start, end, line};
+  output.drawImage(base,0,0,width,height);
+  return {ctx:output, base, ratio, place, width, height, start, end, line};
 }
 
 // Fan out overlapping labels, while each leader ends at the exact road position.
@@ -201,6 +198,7 @@ export function installMap(game, getDrivers, jump, colors) {
     stops.lastElementChild.append(stop);
   }
   function preview(s) {
+    if (!view) return;
     chosen = s;
     destination.hidden = !Number.isFinite(s);
     canvas.setAttribute('aria-valuenow', (clamp(s ?? game.car.s,view.start,view.end)/1000).toFixed(2));
@@ -214,9 +212,11 @@ export function installMap(game, getDrivers, jump, colors) {
     const rect = canvas.getBoundingClientRect();
     return stationAt(view.line, e.clientX-rect.left, e.clientY-rect.top);
   }
-  canvas.onpointermove = e => { if (!waiting) preview(picked(e)); };
+  canvas.onpointermove = e => { if (view && !waiting) preview(picked(e)); };
   canvas.onpointerleave = () => { if (!waiting) preview(null); };
-  canvas.onclick = e => select({station:picked(e)});
+  // Mouse clicks can round a fractional pointer coordinate to a whole CSS
+  // pixel. At overview scale always use the distance already previewed.
+  canvas.onclick = e => select({station:chosen ?? picked(e)});
   canvas.onkeydown = e => {
     let s = chosen ?? game.car.s;
     const step = e.shiftKey ? 1000 : 100;
@@ -295,7 +295,7 @@ export function installMap(game, getDrivers, jump, colors) {
     text(fit, me.id ? 'Convoy' : 'Nearby');
     fit.setAttribute('aria-pressed', !full);
     all.setAttribute('aria-pressed', full);
-    view = chart(canvas, game.route, drivers, full);
+    view = chart(canvas, game.route, drivers, full, view);
     canvas.setAttribute('aria-valuemin', view.start / 1000);
     canvas.setAttribute('aria-valuemax', view.end / 1000);
     preview(chosen);
@@ -306,8 +306,9 @@ export function installMap(game, getDrivers, jump, colors) {
       const [x,y] = place(d.s), [u,v] = pinPoint(x, y, used, width, height);
       used.push([u,v]);
       pin.style.left = u + 'px'; pin.style.top = v + 'px';
-      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.6;
+      ctx.strokeStyle = '#19262ea6'; ctx.fillStyle = color; ctx.lineWidth = 3.6;
       ctx.beginPath(); ctx.moveTo(u,v); ctx.lineTo(x,y); ctx.stroke();
+      ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.stroke();
       ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fill(); ctx.strokeStyle = '#081117'; ctx.stroke();
       const [,speed,position,status] = row.children;
       text(speed, Math.round(Math.abs(d.speed)*3.6) + ' km/h');
@@ -335,6 +336,7 @@ export function installMap(game, getDrivers, jump, colors) {
     },
     hide() {
       clearInterval(timer);
+      view = null;
       dialog.close();
       buttons.clear(); pins.replaceChildren(); list.replaceChildren();
     }

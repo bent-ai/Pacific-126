@@ -32,6 +32,8 @@ Press **M** or select **Map** in solo or multiplayer. Click or tap anywhere on t
 
 The game checks both forward lanes and nearby positions before placing your car. If there is no clear space, the map stays open. Your car keeps its speed and gear while the simulation returns to normal speed over three seconds.
 
+The map uses a simplified route line. Miniature houses, farmland, bridge markers and the lighthouse are drawn on the canvas. Nearby plots share symbols at small scales. Trees illustrate local vegetation density. Symbol sizes and the coastline are stylized.
+
 Players do not collide with each other. AI traffic runs around the host. Guests far from the host may see empty roads. Guest collisions with AI affect their own car locally. Keep the host tab active for smooth traffic.
 
 ## Controls
