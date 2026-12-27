@@ -63,4 +63,13 @@ for (const [w,h] of [[685,400],[433,222],[320,184]]) {
     }
   }
 }
-console.log('PASS: landing clearance, moving traffic, course boundaries, blocked lanes, retained speed/gear, eight map labels');
+for (const [w,h] of [[740,390],[430,220],[290,174]]) {
+  const used=[], beacon=[66,h*.45-36];
+  for(let i=0;i<8;i++) {
+    const label=pinPoint(64+i,h*.45,used,w,h,beacon);
+    assert(Math.hypot(label[0]-beacon[0],label[1]-beacon[1])>31);
+    assert(used.every(([u,v])=>Math.hypot(label[0]-u,label[1]-v)>=40));
+    used.push(label);
+  }
+}
+console.log('PASS: landing clearance, moving traffic, course boundaries, blocked lanes, retained speed/gear, eight map labels and lighthouse clearance');

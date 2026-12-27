@@ -1,5 +1,6 @@
 import {captureDrive} from './convoy-landing.js';
 import {landscape} from './map-landscape.js';
+import {flags} from './coast-weather.js?v=7';
 
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 const km = s => (Math.max(0, s) / 1000).toFixed(2) + ' km';
@@ -72,6 +73,9 @@ export function mapGeometry(route, start, end, width, height) {
 // Orient the course left to right. Sample the same centreline, coastline and
 // named sectors as the driving engine. A fitted view keeps the convoy in frame.
 function chart(canvas, route, drivers, full, previous) {
+  // In a room, the renderer uses the host's weather while config keeps
+  // the driver's solo preferences. Follow the same flag as the headlights.
+  const night = !!flags.pacNight.value;
   const width = canvas.clientWidth, height = canvas.clientHeight;
   const ratio = Math.min(2, window.devicePixelRatio || 1);
   const pixelWidth = Math.round(width * ratio), pixelHeight = Math.round(height * ratio);
@@ -86,7 +90,7 @@ function chart(canvas, route, drivers, full, previous) {
   const start = clamp((from + to - span) / 2, 0, route.length - span), end = start + span;
   // Keep the scenery separate so refreshing the players only redraws the
   // symbols when the map bounds are unchanged.
-  if (previous && previous.start===start && previous.end===end &&
+  if (previous && previous.night===night && previous.start===start && previous.end===end &&
       previous.width===width && previous.height===height && previous.ratio===ratio) {
     output.drawImage(previous.base,0,0,width,height);
     return previous;
@@ -101,9 +105,12 @@ function chart(canvas, route, drivers, full, previous) {
   const {line,place,pad} = mapGeometry(route, start, end, width, height);
   const path = new Path2D();
   for(const p of line)path.lineTo(p.x,p.y);
-  landscape(ctx,route,line,place,width,height);
+  const beacon=landscape(ctx,route,line,place,width,height,night);
   ctx.lineCap = ctx.lineJoin = 'round';
-  for (const [color, weight] of [['#f3f1cf',12], ['#25393c',9], ['#ffc33b',4.5]]) {
+  const strokes = night
+    ? [['#79969c',11], ['#081424',9], ['#ffac4444',7], ['#ffcc61',4]]
+    : [['#f3f1cf',12], ['#25393c',9], ['#ffc33b',4.5]];
+  for (const [color, weight] of strokes) {
     ctx.lineWidth = weight;
     ctx.strokeStyle = color;
     ctx.stroke(path);
@@ -116,7 +123,8 @@ function chart(canvas, route, drivers, full, previous) {
     ctx.save();ctx.translate(px,py);ctx.rotate(Math.atan2(by-ay,bx-ax));
     for(const sign of [-1,1]) {
       ctx.fillStyle='#38484c';ctx.fillRect(-8,sign*5-1,16,2);
-      ctx.fillStyle='#fcf3dc';ctx.fillRect(-9,sign*5-1.8,3,3.6);ctx.fillRect(6,sign*5-1.8,3,3.6);
+      if(night){ctx.shadowColor='#ffad43';ctx.shadowBlur=6*ratio}
+      ctx.fillStyle=night?'#ffde90':'#fcf3dc';ctx.fillRect(-9,sign*5-1.8,3,3.6);ctx.fillRect(6,sign*5-1.8,3,3.6);
     }
     ctx.restore();
   }
@@ -130,20 +138,23 @@ function chart(canvas, route, drivers, full, previous) {
     ctx.beginPath(); ctx.arc(px, py, name ? 2.2 : 4.5, 0, Math.PI*2); ctx.fill();
     if (px - lastLabel < 114 || (name && width - pad - px < 114) || height < 245) continue;
     lastLabel = px;
-    ctx.fillStyle = '#203f35';
+    ctx.fillStyle = night ? '#d0e6e3' : '#203f35';
     ctx.fillText(name || km(s), clamp(px, 42, width - 42), height - 19);
   }
   output.drawImage(base,0,0,width,height);
-  return {ctx:output, base, ratio, place, width, height, start, end, line};
+  return {ctx:output, base, ratio, place, width, height, start, end, line, night, beacon};
 }
 
 // Fan out overlapping labels, while each leader ends at the exact road position.
-export function pinPoint(x, y, used, width, height) {
+export function pinPoint(x, y, used, width, height, beacon) {
   const fit = (a,b) => [clamp(a, 23, width-23), clamp(b, 23, height-23)];
-  const available = (a,b) => used.every(([u,v]) => Math.abs(u-a) >= 44 || Math.abs(v-b) >= 44);
+  const available = (a,b) => (!beacon || Math.hypot(a-beacon[0],b-beacon[1])>31) &&
+    used.every(([u,v]) => Math.abs(u-a) >= 44 || Math.abs(v-b) >= 44);
+  const offsets = beacon && Math.abs(x-beacon[0])<31
+    ? [-48, 48, 0, -96, 96, -144, 144] : [0, -48, 48, -96, 96, -144, 144];
   const belowTitle = (a,b) => a >= (width < 500 ? 159 : 195) || b >= (height < 300 ? 72 : 95);
   for (const radius of [45, 88, 132]) {
-    for (const dx of [0, -48, 48, -96, 96, -144, 144]) {
+    for (const dx of offsets) {
       for (const sign of [-1, 1]) {
         const [a,b] = fit(x + dx, y + sign * radius);
         if (belowTitle(a,b) && available(a,b)) return [a,b];
@@ -303,7 +314,7 @@ export function installMap(game, getDrivers, jump, colors) {
     const used = [];
     for (const d of drivers) {
       const {pin, row, color} = buttons.get(d.id) || create(d);
-      const [x,y] = place(d.s), [u,v] = pinPoint(x, y, used, width, height);
+      const [x,y] = place(d.s), [u,v] = pinPoint(x, y, used, width, height, view.beacon);
       used.push([u,v]);
       pin.style.left = u + 'px'; pin.style.top = v + 'px';
       ctx.strokeStyle = '#19262ea6'; ctx.fillStyle = color; ctx.lineWidth = 3.6;
