@@ -9,6 +9,8 @@
 <style>*{box-sizing:border-box}body{color:#fff;background:#101214;margin:0;font:15px system-ui,sans-serif;overflow:hidden}#drive{touch-action:none;outline:none;width:100vw;height:100dvh;display:block}#loading{color:#f4f2eb;z-index:20;background:#141619;flex-direction:column;justify-content:center;align-items:center;transition:opacity .42s;display:flex;position:fixed;inset:0}#loading span{letter-spacing:.25em;color:#c3c4c5;text-transform:uppercase;font-size:11px}#loading h1{letter-spacing:-.046em;margin:14px 0 29px;font:650 clamp(28px,5.5vw,76px)/1 system-ui}#loading progress{accent-color:#ecb928;border:0;width:240px;height:2px}#loading progress::-webkit-progress-bar{background:#363636}#loading progress::-webkit-progress-value{background:#f5bd2c}#status{color:#c3c4c5;text-align:center;max-width:600px;padding:0 18px;font-size:13px}#rotatePhone{color:#fff;text-align:center;background:0 0;border:0;max-width:min(360px,92vw);padding:22px}#rotatePhone::backdrop{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);background:radial-gradient(at 50% 45%,#20252cf7,#090b0efc 76%)}#rotatePhone svg{color:#ffce4a;width:96px;height:96px}#rotatePhone h2{letter-spacing:-.035em;margin:19px 0 10px;font:600 25px/1.18 system-ui}#rotatePhone p{color:#b7bdc6;margin:0;font:15px/1.5 system-ui}#rotatePhone button{color:#101214;background:#ffce4a;border:0;border-radius:6px;margin:24px 0 0;padding:12px 28px;font-weight:650}[hidden]{display:none!important}#loading{padding:18px;overflow:auto;text-align:center}#loading h1{margin-bottom:22px}#loading #status{font-size:15px;margin:16px auto 4px}#progressInfo{font-size:13px;color:#aaaeb4;min-height:20px;font-variant-numeric:tabular-nums}#loadActions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:16px}#loadActions a,#loadActions button{border-radius:6px;color:#eee;background:#292d33;border:1px solid #51565d;font:500 14px system-ui;padding:10px 14px;text-decoration:none;cursor:pointer}#loadActions #retryLoad{color:#151515;background:#f5bd2c;border-color:#f5bd2c}#slowHint{font-size:14px;max-width:390px;color:#bfc4cb;line-height:1.45;margin:14px 0 0}#loading progress{max-width:75vw;height:4px}@media(max-height:380px){#loading{justify-content:safe center}#loading h1{margin:4px auto 10px}#loadActions{margin-top:7px}}</style>
   <script id="entryModule" type="module" crossorigin src="./assets/game.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/game.css">
+<link rel="stylesheet" href="./assets/convoy.css">
+<link rel="stylesheet" href="./assets/paint.css">
   <link rel="stylesheet" href="./assets/drive-hud.css?v=weather1">
 <link rel="modulepreload" href="./assets/coast-weather.js?v=7">
 <link rel="modulepreload" href="./assets/drive-hud.js?v=5">
@@ -45,6 +47,7 @@
     <span class="extra"><kbd data-codes="Space">Space</kbd>Handbrake</span>
     <span class="wide"><kbd data-codes="KeyR">R</kbd>Reset</span>
     <span><kbd data-codes="KeyN">N</kbd>Media</span>
+    <span><kbd data-codes="KeyM">M</kbd>Map</span>
     <span><kbd data-codes="Escape KeyP">Esc</kbd>Pause</span>
     <span><kbd data-codes="KeyH">H</kbd>HUD</span>
   </div>

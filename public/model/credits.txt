@@ -19,3 +19,8 @@ This is an independent visualization. No affiliation with or endorsement by
 Porsche, the artist or the archive is implied. All trademarks belong to their
 respective owners.
 The cockpit edition omits the hidden exterior group and uses lossless packing.
+
+Convoy multiplayer adaptation (convoy.glb)
+The exterior of the same credited GT3 model was extracted, simplified for
+two viewing distances, merged by material and compressed with meshoptimizer.
+The car uses tinted windows, per-driver paint and animated lamps and wheels.

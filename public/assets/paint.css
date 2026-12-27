@@ -1,0 +1,53 @@
+#paintOpen{display:flex;align-items:center;gap:10px;width:100%;font-size:14px;font-weight:600;margin:0 0 14px;padding:0 0 13px;border-bottom:1px solid #ffffff21}
+#paintOpen span{width:18px;height:18px;border:1px solid #fff6;border-radius:50%}
+#paintOpen b{margin-left:auto;color:var(--faint);font-weight:400;font-size:12px}
+#paintOpen i{font:20px/1 system-ui;color:var(--accent)}
+#paintStudio{margin:auto;padding:0;width:min(930px,96vw);max-width:none;max-height:94dvh;color:#f7f8fa;background:#12161c;border:1px solid #ffffff24;border-radius:16px;box-shadow:0 20px 80px #0008;font:14px/1.3 system-ui,sans-serif;overscroll-behavior:contain;overflow:auto}
+#paintStudio[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(294px,36%)}
+#paintStudio::backdrop{background:#06090dd9;backdrop-filter:blur(10px)}
+#paintStudio button{cursor:pointer;font:inherit;color:inherit}
+#paintStudio button:focus-visible,#paintStudio canvas:focus-visible{outline:2px solid #ffce4a;outline-offset:1px}
+#paintStudio button:hover,#paintOpen:hover{color:#ffce4a}
+.ps-stage{position:relative;min-width:0;min-height:340px;background:radial-gradient(ellipse at 48% 65%,#495563,transparent 72%),linear-gradient(#0f1722,#304352 56%,#222c38 60%,#0e131b)}
+.ps-stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.ps-stage canvas:active{cursor:grabbing}
+.ps-heading,.ps-status,.ps-label,.ps-actions,.ps-color{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ps-heading,.ps-status{position:absolute;z-index:1;left:22px;right:22px;pointer-events:none}
+.ps-heading button,.ps-status button{pointer-events:auto}
+.ps-heading{top:21px;align-items:flex-start}
+.ps-heading small{font:600 10px/1 system-ui;letter-spacing:.17em;color:#ffce4a}
+#paintTitle{margin:3px 0 0;font-size:30px;letter-spacing:-.045em;font-weight:600}
+#paintStudio #paintCancel{background:#10151c66;width:32px;height:32px;font:23px/1 system-ui;border-radius:50%}
+.ps-status{bottom:15px;color:#d5dae1;font-size:12px}
+.ps-controls{padding:24px;display:flex;flex-direction:column;gap:14px}
+.ps-label{font-weight:600}
+.ps-label span{font-size:12px;color:#c6cbd3;font-weight:400}
+#paintDesigns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:5px}
+#paintStudio #paintDesigns button{display:flex;align-items:center;gap:6px;font-size:12px;text-align:left;border:1px solid #ffffff12;padding:10px 7px;border-radius:7px;background:#ffffff06}
+#paintStudio #paintDesigns [aria-pressed=true]{border-color:#ffce4a;background:#ffce4a10}
+#paintDesigns i{display:block;width:27px;height:19px;border-radius:4px;transform:skewX(-9deg)}
+.ps-color{cursor:pointer;border:1px solid #ffffff22;padding:4px 8px;border-radius:6px}
+.ps-color input{width:24px;height:22px;cursor:pointer;border:0;padding:0;background:transparent}
+.ps-color span{font-family:monospace}
+#paintSwatches{display:flex;justify-content:space-between;gap:6px}
+#paintSwatches button{width:100%;aspect-ratio:1;border-radius:50%;border:1px solid #fff3;padding:0}
+#paintSwatches [aria-pressed=true]{outline:1px solid white;outline-offset:2px}
+.ps-actions{margin-top:auto;padding-top:12px;font-size:12px}
+#paintStudio #paintApply{padding:13px 17px;background:#ffce4a;color:#141312;border-radius:7px;font-weight:700}
+@media(max-width:700px) and (orientation:portrait){
+ #paintStudio[open]{grid-template-columns:100%}
+ .ps-stage{min-height:clamp(210px,36dvh,340px)}
+ .ps-heading{top:12px}.ps-status{bottom:8px}#paintTitle{font-size:21px}
+ .ps-controls{padding:17px;gap:10px}
+ #paintSwatches button{max-width:32px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ .ps-stage{min-height:0;position:sticky;top:0;height:min(92dvh,390px)}
+ .ps-controls{padding:12px;gap:7px}
+ #paintStudio #paintDesigns button{padding:6px}
+ .ps-heading{top:9px}.ps-status{bottom:9px}
+}
+#paintSwatches button{min-width:0;min-height:0;flex:1}
+#paintStudio #paintCancel,.ps-status button{min-height:0}
+#paintStudio .ps-actions button{min-height:38px}
+@media(max-height:490px) and (orientation:landscape){#paintStudio #paintDesigns button{min-height:30px}}

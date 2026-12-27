@@ -1,3 +1,5 @@
+import {attachGarage} from './paint.js';
+import {attachConvoy} from './convoy.js';
 import * as PacificWeather from './coast-weather.js?v=7';
 import {
   createDriveHUD
@@ -30041,10 +30043,21 @@ async function sw(e) {
     }
   }
 }
-var cw = 4.45,
-  lw = 6.5,
-  uw = 5.65,
-  dw = 4.85;
+// A second 3.68 m lane on each side of the existing centreline.
+const outsideLane = 3.68;
+const cw = 8.13,  // paved lip
+  lw = 10.18,     // open shoulder
+  uw = 9.33,      // roadside guardrail
+  dw = 8.53;      // bridge parapet
+
+// Bridge profiles are authored in the original two-lane cross section.
+// Widen the central span while translating the outside arches and rail details intact.
+function deckOffset(d) {
+  return d + outsideLane * Math.max(-1, Math.min(1, d / 2));
+}
+function profileOffset(d) {
+  return d - outsideLane * Math.max(-1, Math.min(1, d / (2 + outsideLane)));
+}
 
 function fw(e, t, n) {
   if (e.clearance) return e.clearance(t, n);
@@ -30062,7 +30075,7 @@ function pw(e, t, n, r, i, a = {}) {
       l = s & 2 ? -.676 : .676,
       u = c * i - l * r,
       d = .25 + n * (c * r + l * i);
-    if (4.85 - d >= o) continue;
+    if (dw - d >= o) continue;
     let f = fw(e, t + u, n) - d;
     f < o && (o = f, a.arm = u)
   }
@@ -30098,7 +30111,7 @@ function hw(e, t, n) {
 }
 
 function gw(e, t, n = 0) {
-  if (Math.abs(t) > 8.5 + n) return !1;
+  if (Math.abs(t) > lw + 2 + n) return !1;
   for (let t = 0; t < mw.length; t++) {
     let r = mw[t];
     if (Math.abs(e - r.s) <= r.half + 10 + n) return !0
@@ -30171,6 +30184,7 @@ var rT = class {
       return t
     }
     p(e, t, n, r = 1) {
+      t = deckOffset(t);
       let i = this.station(e);
       return {
         x: i.x + t * i.co,
@@ -30183,7 +30197,7 @@ var rT = class {
       }
     }
     depth(e, t) {
-      return this.origin.y + this.p(e, t, 0).y - this.route.ground(this.b.s + e, t)
+      return this.origin.y + this.p(e, t, 0).y - this.route.ground(this.b.s + e, deckOffset(t))
     }
     face(e, t, n, r, i = vw, a = 1) {
       let o = r || n,
@@ -30293,10 +30307,10 @@ function oT(e, t, n) {
       h = c * s * Math.sinh(c * n) / (r * l),
       g = m - u.y - p * u.bank,
       _ = g - (1.04 + .009 * r + .52 * n * n) * Math.sqrt(1 + h * h),
-      v = p - .76 - .31 * n * n,
-      y = p + .76 + .31 * n * n;
+      v = profileOffset(p) - .76 - .31 * n * n,
+      y = profileOffset(p) + .76 + .31 * n * n;
     return {
-      d: p,
+      d: profileOffset(p),
       top: g,
       low: _,
       profile: [
@@ -30367,15 +30381,15 @@ function* sT(e) {
   }
 }
 var cT = [
-    [dw, -.13, .31],
+    [4.85, -.13, .31],
     [5.426, -.13, .48],
     [5.426, .157, .82],
     [5.38, .206, .92],
     [5.283, .206, .71],
     [5.021, .206, .67],
     [4.92, .206, .88],
-    [dw, .142, .71],
-    [dw, .034, .43]
+    [4.85, .142, .71],
+    [4.85, .034, .43]
   ],
   lT = [
     [4.958, .674, .54],
@@ -30590,7 +30604,7 @@ function wT(e, t, n) {
   for (let r of xT) {
     let i = a + n * r,
       c = o ? 0 : Math.max(0, r - 2) / 6,
-      l = dw + .255 * c * c,
+      l = 4.85 + .255 * c * c,
       u = .84 + .105 * nT(Math.floor(i) + t + e.b.s),
       d = yT.map(([n, r]) => e.p(i, t * (l + n), r - .025, u * (.64 + .36 * hw(.464, .55, r))));
     if (s)
@@ -30605,7 +30619,7 @@ function wT(e, t, n) {
     if (s = d, r < 0) {
       e.block(a - n * .22, t * 4.947, .518, .064, .389, .804, Sw);
       for (let r of [.134, .339])
-        for (let i of [.518, .672]) vT(e, a - n * r, t, dw, i, .018, ww)
+        for (let i of [.518, .672]) vT(e, a - n * r, t, 4.85, i, .018, ww)
     } else if (r === 8) o || CT(e, i, t, n, l);
     else if (r > 0) {
       e.block(i, t * (l + .297), .017, .145, -.174, .717, Sw, .39, .94);
@@ -30746,7 +30760,7 @@ async function ET({
 var eE = 512,
   tE = cw + .1,
   nE = .016 / (lw - tE),
-  rE = [-lw, -tE, -3.68, -1.84, 0, 1.84, 3.68, tE, lw],
+  rE = [-lw, -tE, -7.36, -5.52, -3.68, -1.84, 0, 1.84, 3.68, 5.52, 7.36, tE, lw],
   iE = 16,
   aE = (e, t) => e - Math.floor(e / t) * t;
 
@@ -30831,7 +30845,7 @@ var uE = `
 
   // The two polished wheel paths per lane wander laterally a few centimetres.
   // Darker binder and oil remain between them.
-  float lane = abs(abs(p.x + 0.12 * warp.y + 0.08 * weather.r) - 1.84);
+  float lane = abs(abs(abs(p.x + 0.12 * warp.y + 0.08 * weather.r) - 3.68) - 1.84);
   float rolling = 1.0 - smoothstep(0.08, 0.53, abs(lane - 0.81) + 0.09 * weather.g);
   float binder = 1.0 - smoothstep(0.10, 0.55, lane);
   float rubber = rolling * (0.68 + 0.7 * weather.b + 0.43 * grain.r);
@@ -30841,7 +30855,7 @@ var uE = `
   // narrow strip of accumulated dirt beside each parapet.
   vec3 wearingCourse = mix(stones, vec3(0.17, 0.15, 0.131), 0.42);
   wearingCourse *= (0.93 + 0.24 * age - rubber * 0.18) * (0.42 + 0.58 * mottling);
-  wearingCourse *= 1.0 - 0.40 * smoothstep(4.36, 4.86, d + 0.21 * grain.b);
+  wearingCourse *= 1.0 - 0.40 * smoothstep(8.04, 8.54, d + 0.21 * grain.b);
   bed = mix(bed, wearingCourse, deck);
 
   // The corresponding joint in the suspension model is at 14 + 137n metres.
@@ -30855,7 +30869,11 @@ var uE = `
   float edge = 0.067 + 0.009 * grain.g + 0.007 * grit;
   float x = p.x + 0.011 * weather.r + 0.006 * grain.g;
   float yellow = stripe(x - 0.106, radius, aa) + stripe(x + 0.106, radius, aa);
-  float white = stripe(x - 3.68, edge, aa) + stripe(x + 3.68, edge, aa);
+  // 3 m white dashes repeat exactly over the 2048 m texture wrap.
+float dash = stripe(mod(p.y + 4.0, 8.0) - 4.0, 1.50, min(sealAA, 2.5));
+dash = mix(dash, 0.375, smoothstep(1.0, 3.0, sealAA));
+float white = stripe(x - 7.36, edge, aa) + stripe(x + 7.36, edge, aa)
+  + dash * (stripe(x - 3.68, radius, aa) + stripe(x + 3.68, radius, aa));
   float chip = smoothstep(0.128, 0.27, -0.64 * grit + 1.03 * grain.g + 0.60 * grain.b
                           + 0.19 * weather.r + 0.07 * (age - 0.5));
   float paint = (yellow + white) * (0.93 - (0.84 - 0.52 * fresh) * chip - 0.08 * age);
@@ -30914,7 +30932,7 @@ var uE = `
     roughRoad = mix(roughRoad, shoulderNR.b + 0.093, gravel);
     reflectance = mix(reflectance, 0.18, gravel);
     // Interpolated verge fraction follows the taper on each side. Keep the
-    // ground cover ragged at about 6.3 m on open roads, solid at abutments.
+    // ground cover ragged at about 10 m on open roads, solid at abutments.
     float verge = 0.90 + 0.25 * grain.b + 0.17 * weather.r + 0.13 * (shoulder.g - 0.19);
     if (vStation.z > clamp(verge, 0.78, 1.0) + 0.4 * approach) discard;
   }
@@ -30932,7 +30950,7 @@ var uE = `
   float roughnessFactor = clamp(roughRoad, 0.50, 1.0);
   if (pacRain>.5) {
     float filmDepth=smoothstep(-.26,.31,weather.b+.42*grain.g-.15*rolling);
-    float wetZone=1.-smoothstep(4.25,5.1,abs(p.x));
+    float wetZone=1.-smoothstep(7.93,8.78,abs(p.x));
     diffuseColor.rgb*=mix(1.,mix(.69,.42,filmDepth),wetZone*(1.-.75*paint));
     roughnessFactor=mix(roughnessFactor,mix(.39,.185,filmDepth),wetZone);
     slopes*=1.-wetZone*(.37+.42*filmDepth);
@@ -31019,7 +31037,7 @@ function hE(e, t, n, r) {
       let s = rE[e],
         h = a.bank,
         v = 0;
-      if (Math.abs(s) === 6.5) {
+      if (Math.abs(s) === lw) {
         let e = Math.sign(s);
         s = e * lE(n, i, e, _);
         let t = nE * Math.min(1, Math.max(0, _ / 7));
@@ -31334,7 +31352,7 @@ function wE(e) {
   }
   return t
 }
-var TE = [3.8, 4, 4.4, 4.8, 5.25, 5.75, lw, 7.5, 9, 11, 13, 15],
+var TE = [3.8, 7.48, 7.68, 8.08, 8.48, 8.93, 9.43, lw, 11.18, 12.68, 14, 15],
   EE = [17, 19, 21, 24, 27, 30, 33, 36, 40, 44, 48, 52, 56, 60],
   eD = [...TE, ...EE, 66, 72, 78, 84, 90, 96, 102, 108, 114, 120, 126, 132, 138],
   tD = e => Math.min(1, Math.max(0, e)),
@@ -31424,7 +31442,7 @@ var TE = [3.8, 4, 4.4, 4.8, 5.25, 5.75, lw, 7.5, 9, 11, 13, 15],
   aD = 96;
 
 function oD(e, t, n, r, i, a) {
-  if (!e || n < 7.5 || n > 65) return r;
+  if (!e || n < lw + 1 || n > 65) return r;
   let o = e.byBlock[Math.floor(t / aD)];
   if (o)
     for (let e of o) {
@@ -31508,7 +31526,7 @@ function SD(e, t, n, r, i) {
 }
 
 function CD(e, t, n, r = 0) {
-  if (Math.abs(n) < 4.34 + r || gw(t, n, r)) return !0;
+  if (Math.abs(n) < cw - .11 + r || gw(t, n, r)) return !0;
   let i = iO(e).parts.get(Math.floor(t / 144))?.keepouts;
   if (!i) return !1;
   for (let e = 0; e < i.length; ++e) {
@@ -31720,7 +31738,7 @@ function iO(e) {
         i = e.at(r),
         a = n % 2 ? -1 : 1,
         o = a * (lw + .3);
-      q(n + 2255) > .32 + Math.abs(i.curvature) * 53 + .24 * i.biome.cliff || ED(e, r, a) < 6.5 || CD(e, r, o,
+      q(n + 2255) > .32 + Math.abs(i.curvature) * 53 + .24 * i.biome.cliff || ED(e, r, a) < lw || CD(e, r, o,
         .66) || t.signs.some(e => Math.sign(e.d) === a && Math.abs(e.s - r) < 10) || (bD(t, r).markers.push({
           s: r,
           d: o
@@ -31789,14 +31807,14 @@ function iO(e) {
       if (b) {
         let t = n.survey(g, y),
           s = n.survey(-g, y);
-        if (Math.min(t.d, s.d, v - y) < 11.35 || i(e, r, 1) < 6.5) return !1;
+        if (Math.min(t.d, s.d, v - y) < 11.35 + outsideLane || i(e, r, 1) < lw) return !1;
         c.length && h === n.style && (n.style = (n.style + 3) % 8);
         let l = !1;
         for (let t of [n.gateSide, -n.gateSide]) {
           let r = t * 13,
-            s = n.survey(r, v - 6),
+            s = n.survey(r, v - (6 + outsideLane)),
             c = n.survey(0, y + 1.2);
-          if (i(e, s.s, 1) < 6.5 || m.some(e => Math.abs(s.s - e.s) < 6) || p.some(e => Math.abs(s.s - e.s) <
+          if (i(e, s.s, 1) < lw || m.some(e => Math.abs(s.s - e.s) < 6) || p.some(e => Math.abs(s.s - e.s) <
             5.2)) continue;
           let u = Math.round(s.s / o),
             d = !0;
@@ -31825,7 +31843,7 @@ function iO(e) {
         if (Math.min(n.survey(g, y).d, n.survey(-g, y).d, v - y) < 14) return !1;
         d.push(n)
       }
-      return f.push(n), s(t, r - x, r + x, b ? 5.92 : Math.max(10, v - y - 8), v + (b ? 23 : y + 9)),
+      return f.push(n), s(t, r - x, r + x, b ? 5.92 + outsideLane : Math.max(10, v - y - 8), v + (b ? 23 : y + 9)),
         function(e, t, n, r) {
           let i = Math.floor((t + r) / aD);
           for (let a = Math.floor((t - r) / aD); a <= i; a++) e[a] || (e[a] = []), e[a].push(n)
@@ -31841,7 +31859,7 @@ function iO(e) {
           l = 15.5 + 11.25 * r(n + 144 + a * 117),
           u = new iD(e, {
             s: o,
-            d: l + 13.05 + 3.01 * r(n + 86 + a * 3),
+            d: l + outsideLane + 13.05 + 3.01 * r(n + 86 + a * 3),
             angle: s.heading + Math.PI * .5 + (r(n + 9 + a * 67) - .5) * .13,
             front: l,
             half: c,
@@ -31864,7 +31882,7 @@ function iO(e) {
           l = 13 + 9 * r(n + 123),
           u = new iD(e, {
             s: o,
-            d: l + 18 + 10 * r(n + a * 44 + 9),
+            d: l + outsideLane + 18 + 10 * r(n + a * 44 + 9),
             angle: s.heading + Math.PI * .5 + (r(n + 99 + a) - .5) * .14,
             front: l,
             half: c,
@@ -33421,7 +33439,7 @@ function* cj(e, t, n, r, i, a) {
         field: x
       } = s.biome, S = n.fraction ? n.d - _A(15, s.coast, n.fraction) : n.d;
       S <= 200 ? (e.cross(s.s, S, v), s.s !== i && (v.x += (i - s.s) * Math.sin(s.heading), v.z -= (i - s.s) * Math
-          .cos(s.heading)), Math.abs(S) < 4.4 && (v.y -= .38 * (1 - yA(2.2, 4.4, Math.abs(S))) * (1 - yA(.3, 1.3, s
+          .cos(s.heading)), Math.abs(S) < cw && (v.y -= .38 * (1 - yA(cw - 2.2, cw, Math.abs(S))) * (1 - yA(.3, 1.3, s
           .y - v.y))), y.shadow = y.occlusion = 0, y.across = S) : v.set(s.x + S, nj(s.range, S, y), s.z), u[o * 3] =
         v.x - g.x, u[o * 3 + 1] = v.y, u[o * 3 + 2] = v.z - g.z, f[o * 4] = c * 255, f[o * 4 + 1] = d * 255, f[o * 4 +
           2] = b * 255, f[o * 4 + 3] = x * 255;
@@ -33451,7 +33469,7 @@ function* cj(e, t, n, r, i, a) {
         v = Math.min(ij / o, Math.ceil((s.s - n + h * 1.7) / o));
       for (let n of t) {
         if (n.d > 200) break;
-        if (!(n.fraction === 0 && Math.abs(n.d) < 6.5))
+        if (!(n.fraction === 0 && Math.abs(n.d) < lw))
           for (let t = n.first + _; t <= n.first + v; t++) {
             let n = i[t * 3] - e,
               r = i[t * 3 + 2] - c;
@@ -33553,7 +33571,7 @@ var lj = `
     vec3 earthNR = texture2D(tSoilNR, soilUV).rgb;
     vec3 turfTex = texture2D(tMeadow, sodUV).rgb;
     vec3 turfNR = texture2D(tMeadowNR, sodUV).rgb;
-    float verge = 1. - smoothstep(${lw.toFixed(2)}, 8.45, abs(d) + .55 * clump + .12 * fleck);
+    float verge = 1. - smoothstep(${lw.toFixed(2)}, 12.13, abs(d) + .55 * clump + .12 * fleck);
     verge *= clamp(1. + vSection.y, 0., 1.);
     float shore = max(0., vSection.y);
     float bluff = smoothstep(.42,.83,shore + .12 * fleck);
@@ -33967,7 +33985,7 @@ varying vec3 vMineral;
                     b = d + p / m * v + (Z(l, 525 + i) - .5) * 3.7;
                   if (y < t || y >= n) continue;
                   let x = h * (.38 + .82 * Z(l, 535 + i));
-                  if (Math.abs(b) < 6.5 + x * 1.26 || CD(e, y, b, x)) continue;
+                  if (Math.abs(b) < lw + x * 1.26 || CD(e, y, b, x)) continue;
                   e.cross(y, b + 3, o).sub(e.cross(y, b - 3, a)), e.cross(y + 3, b, s).sub(e.cross(y - 3, b, a));
                   let S = o.cross(s).normalize();
                   if (S.y > .92 || (e.cross(y, b, a), a.y < 3)) continue;
@@ -34881,7 +34899,7 @@ var dM = 16,
   fM = 2,
   pM = dM / fM,
   mM = 64,
-  hM = [4.8, 5.25, 5.75, 6.1, lw, 7.5, 9, 11, 13, 15, 17, 19, 21, 24, 27, 30, 33, 36, 40, 44, 48, 52],
+  hM = [8.48, 8.93, 9.43, 9.78, lw, 11.18, 12.68, 14, 15, 17, 19, 21, 24, 27, 30, 33, 36, 40, 44, 48, 52],
   gM = [{
     radius: 4,
     limit: 24,
@@ -35265,10 +35283,10 @@ var iN = class {
         d = n > 0 ? i.field : i.field * .21,
         f = a < 13,
         p = f ? e.near : e.far,
-        m = a < 9 ? e.blades : null,
-        h = Math.floor(c * (a < 5.75 ? 7 : a < 6.5 ? 16 : a < 7.5 ? 10 : a < 9 ? 6.3 : a < 13 ? 3.9 : a < 21 ? 3.1 :
+        m = a < 12.68 ? e.blades : null,
+        h = Math.floor(c * (a < 9.43 ? 7 : a < lw ? 16 : a < 11.18 ? 10 : a < 12.68 ? 6.3 : a < 13 ? 3.9 : a < 21 ? 3.1 :
           a < 36 ? 2.03 : 1.18) * this.settings.density + l()),
-        g = a < 6.5 ? 0 : Math.floor(c * (f ? .46 : .21) * this.settings.density + l()),
+        g = a < lw ? 0 : Math.floor(c * (f ? .46 : .21) * this.settings.density + l()),
         _ = (.42 + .6 * i.grass) * (1 - .62 * u),
         v = this.p,
         y = nN(t, n * r);
@@ -35278,7 +35296,7 @@ var iN = class {
           g = t + fM * s,
           b = EM(a, o, c),
           x = b * n;
-        if (b < 8.5 && gw(g, x)) continue;
+        if (b < lw + 2 && gw(g, x)) continue;
         let S = s + c < 1,
           C = S ? this.lower : this.upper;
         if (C.slope > 1.23 || (S ? C.sample(v, s, c) : C.sample(v, 1 - s, 1 - c), v.y + e.origin.y < 2.1)) continue;
@@ -35292,7 +35310,7 @@ var iN = class {
           if (l() >= r * (1 - .57 * u) || n > 0 && g < 75 && g > -64 || x < -6 && x > -10 && (Math.abs(g - 16) <
               1.9 || Math.abs(g - 26) < 1.9 || Math.abs(g - 39) < 1.9)) continue;
           let i = (.41 + .84 * l()) * (.76 + .3 * t);
-          if (b < 6.5 + i || CD(this.route, g, x, .75 * i)) continue;
+          if (b < lw + i || CD(this.route, g, x, .75 * i)) continue;
           this.shrub(p, C, l, i, f, T), f && e.shade.add(v, .82 * i, C.dx, C.dz, .029, .61, 0, 0, 0, 0);
           continue
         }
@@ -35446,7 +35464,7 @@ var uN = lN.indexOf(15),
       for (let t = 0; t < D; ++t) {
         let a = (t + s()) / D,
           c = (te + t * .618034 + .18 * s()) % 1;
-        if (m < 9 && gw(g + a * o, i * EM(n, r, c))) continue;
+        if (m < lw + 3 && gw(g + a * o, i * EM(n, r, c))) continue;
         let l = a + c < 1 ? u : d;
         if (l === u ? l.sample(p, a, c) : l.sample(p, 1 - a, 1 - c), p.y + e.origin.y < 2.4 || i > 0 && m < 100 && sD(
             this.route.districts, g + a * o, p.x + e.origin.x, p.z + e.origin.z) < 1) continue;
@@ -40872,7 +40890,7 @@ async function gH(e) {
 }
 var _H = [...TE, ...EE],
   vH = 3.941,
-  yH = 6.05,
+  yH = 6.05 + outsideLane,
   bH = 1.2,
   xH = e => e.d - yH;
 
@@ -40913,7 +40931,7 @@ var CH = e => Math.min(1, Math.max(0, e)),
   // Carry the colour of the dry roadside gravel up the apron. Let a
   // ragged portion of the shoulder show through between loose stones.
   float washed=vSlab.y-.42*grit.r-1.21*brushed.r-.83*stain;
-  float lip=1.-smoothstep(6.48,8.25,washed);
+  float lip=1.-smoothstep(10.16,11.93,washed);
   float margin=(1.-smoothstep(-.09,.39,dist+grit.r*.24))*(1.-walk);
   float sand=clamp(loose+.35*margin+1.23*lip+grit.r*.27,0.,1.);
   vec3 scan=mix(brushed,grit,sand);
@@ -40942,7 +40960,7 @@ var CH = e => Math.min(1, Math.max(0, e)),
   diffuseColor.rgb*=base*max(.16,shade);
   vec2 slope=scan.gb*mix(1.16,1.8,sand);
   bool linkEdge=p.x<11. && abs(vSlab.z+.70)<.72;
-  if(washed<6.31 || (!linkEdge && dist<.075+grit.r*.32+stain*.28 && sand>.68 && walk<.5))discard;
+  if(washed<9.99 || (!linkEdge && dist<.075+grit.r*.32+stain*.28 && sand>.68 && walk<.5))discard;
 `;
 async function TH({
   renderer: e,
@@ -42474,7 +42492,7 @@ var EW = 2048,
     place(e, t, n, r, i, a, o, s) {
       let c = Math.min(e.radii.length - 1, Math.ceil(5.6 / a)),
         l = e.radii[c] * i;
-      if (Math.abs(n) < 6.5 + l + .18) return;
+      if (Math.abs(n) < lw + l + .18) return;
       let u = this.route.cross(t, n, this.p);
       if (u.y < 1.1) return;
       n > 200 && (u.y = function(e, t, n) {
@@ -44828,7 +44846,7 @@ var nJ = [
     // The reflected white edge and double yellow lines pass through
     // narrow regions of the sill and lower doors at grazing angles.
     float lane = abs(roadPoint.w + side*roadPoint.z/max(.02,-ray.y));
-    vec3 marking = vec3(.93,.89,.79)*(1.-smoothstep(.056,.204,abs(lane-3.68)));
+    vec3 marking = vec3(.93,.89,.79)*(1.-smoothstep(.056,.204,abs(lane-7.36)));
     marking += vec3(.99,.64,.14)*(1.-smoothstep(.048,.143,abs(lane-.105)));
     reflectedLight.indirectSpecular += range * marking * asphalt * occlusion * fresnel*.39;
   }
@@ -45967,7 +45985,7 @@ function tX(e) {
 
 function nX(e, t, n) {
   let r = .0032 * tX(e / 6.8 + .08 * t) + .0016 * tX(e / 1.9 + .39 * t) + 7e-4 * tX(e / .81 + 1.7 * t);
-  if (n >= 4.85) return r * .64;
+  if (n >= dw) return r * .64;
   let i = wY(t, .28, n);
   return i ? r + i * (.013 * tX(e / 1.37 + 1.6 * t) + .008 * tX(e / .72 + 2.8 * t) - .007) : r
 }
@@ -46295,8 +46313,8 @@ var iX = class {
         S = TY(a),
         C = c >= dw != this._frontEdge >= dw,
         w = l >= dw != this._rearEdge >= dw,
-        T = c < 4.85 && x !== this._frontSeam,
-        E = l < 4.85 && S !== this._rearSeam;
+        T = c < dw && x !== this._frontSeam,
+        E = l < dw && S !== this._rearSeam;
       if (this.seam *= Math.exp(-e * 32), C || w || T || E) {
         let e = C || w;
         this.seam = (e ? 1 : .55) * SY(0, 18, m);
@@ -46361,6 +46379,13 @@ function lX(e, t, n, r, i, a) {
     A = t.speed * i + t.sideSpeed * a,
     j = (D ? (n.speed * O - k) * T : 0) + (n.cross - A) * E,
     ee = Math.sign(t.speed);
+  // Delayed NPC snapshots must never tow a stopped car or shove a driver from behind.
+  // Keep the impact response when the driver actually runs into another vehicle.
+  if (Math.abs(k)+Math.abs(A)<.05 || (O*T>.7 && k*T+A*E>=-.05)) {
+    n.speed=Math.max(0,Math.min(n.speed,k*O));
+    n.brake=1;
+    return;
+  }
   if (t.s += T * (w + .002), t.lateral += E * (w + .002), O * T > .7 && Math.abs(u) > 1 && j > 0 && j < 2 && n.speed <
     1 && (t.lateral += Math.sign(u) * Math.min(.018, 3 * (w + .002))), Math.abs(t.lateral) > 2) {
     let r = Math.sign(t.lateral),
@@ -46369,8 +46394,8 @@ function lX(e, t, n, r, i, a) {
     if (s > 0) {
       t.lateral -= r * s;
       let i = .5 * n.width + .05,
-        a = e.clearance?.(n.s, O) ?? 4.85;
-      n.lateral = O * aX(O * (n.lateral - r * s), i, a - i)
+        a = n.lane === 0 ? pacLaneWidth : e.clearance?.(n.s, O) ?? dw;
+      n.lateral = O * aX(O * (n.lateral - r * s), n.lane * pacLaneWidth + i, a - i)
     }
   }
   if (j <= 0) return;
@@ -46440,12 +46465,12 @@ function CX(e) {
   e.lastS = e.s, e.lastD = e.lateral, e.lastYaw = e.yaw, e.lastTurn = e.turn, e.lastSpin = e.spin, e.lastBrake = e
     .brake, e.lastSpeed = e.speed
 }
+// Each direction has a passing lane and a cruising lane. Longitudinal
+// ordering and braking are independent so adjacent cars can pass each other.
+const pacLaneWidth = 3.68;
 var wX = class {
     constructor(e, t = 0) {
-      this.route = e, this.session = t | 0, this.fleet = bX, this.density = .45, this._lanes = [
-        [],
-        []
-      ], this._available = [
+      this.route = e, this.session = t | 0, this.fleet = bX, this.density = .45, this._lanes = [[], [], [], []], this._available = [
         [],
         []
       ], this._pool = [], this._visible = [], this._road = {}, this._position = {
@@ -46473,21 +46498,24 @@ var wX = class {
       }), this._station = NaN)
     }
     reset(e, t = this.density, n = this.session) {
-      this.session = n | 0, this._visible.length = 0, this._station = e.s, this.density = mX(t), this._gap = 54 / (
+      this.session = n | 0, this._visible.length = 0, this._station = e.s, this.density = mX(t), this._gap = 64 / (
           .06 + .94 * this.density ** 1.06), this._seed = Math.imul(Math.floor(e.s / 387), 31241) + 72853 ^ this
         .session, this._serial = 0;
       for (let e of this._lanes)
         for (; e.length;) this._pool.push(e.pop());
-      for (let t = 0; t < 2; t++) {
-        let n = this._lanes[t];
-        if (this._available[t].length = 0, !this.density) continue;
-        let r = t === 0 ? 1 : -1,
+      for (const models of this._available) models.length = 0;
+      if (!this.density) return;
+      for (let t = 0; t < this._lanes.length; t++) {
+        let n = this._lanes[t],
+          lane = t >> 1,
+          r = t % 2 === 0 ? 1 : -1,
+          seed = this._seed + lane * 7919,
           i = r * e.s,
-          a = r > 0 ? 67 + Math.max(19, this._gap - 64) * (.12 + 2.64 * xX(this._seed - 9) ** 2) : 31 + this._gap *
-          .53 * (.14 + 2.3 * xX(this._seed - 8) ** 2),
-          o = r > 0 ? 56 + Math.max(19, this._gap - 62) * (.15 + 2.4 * xX(this._seed - 11) ** 2) : 39 + this._gap *
-          .48 * (.12 + 2.5 * xX(this._seed - 4) ** 2);
-        n.push(this._spawn(r, i + a)), n.push(this._spawn(r, i - o, n[0])), this._fill(n, r)
+          a = r > 0 ? 67 + Math.max(19, this._gap - 64) * (.12 + 2.64 * xX(seed - 9) ** 2) : 31 + this._gap *
+          .53 * (.14 + 2.3 * xX(seed - 8) ** 2),
+          o = r > 0 ? 56 + Math.max(19, this._gap - 62) * (.15 + 2.4 * xX(seed - 11) ** 2) : 39 + this._gap *
+          .48 * (.12 + 2.5 * xX(seed - 4) ** 2);
+        n.push(this._spawn(r, i + a, null, null, lane)), n.push(this._spawn(r, i - o, n[0])), this._fill(n, r)
       }
     }
     _read(e) {
@@ -46517,7 +46545,7 @@ var wX = class {
       let l = a[s];
       return a[s] = a[a.length - 1], a.pop(), l
     }
-    _spawn(e, t, n, r = n) {
+    _spawn(e, t, n, r = n, lane = r.lane) {
       let i = this._pool.pop() || {
           record: {}
         },
@@ -46527,11 +46555,12 @@ var wX = class {
         c = this.fleet[s],
         l = xX(o + 1),
         u = c.category === `van` || c.category === `pickup`;
-      i.direction = e, i.s = e * t, i.bias = 1.84 + .16 * (xX(o + 2) - .5), i.phase = xX(o + 3) * 2 * Math.PI, i
+      i.lane = lane;
+      i.direction = e, i.s = e * t, i.bias = pacLaneWidth * (.5 + lane) + .16 * (xX(o + 2) - .5), i.phase = xX(o + 3) * 2 * Math.PI, i
         .lateral = e * (i.bias + .055 * Math.sin(i.phase + i.s * .015)), i.length = c.length, i.width = c.width, i
         .bodyWidth = c.bodyWidth || c.width, i.front = c.frontExtent || c.length * .5, i.rear = c.rearExtent || c
         .length * .5, i.radius = c.wheelRadius, i.wheelbase = c.wheelbase, i.spin = i.phase, i.acceleration = i
-        .brake = i.cross = i.yaw = i.turn = i.evade = i.pullOver = 0, i.cruise = 19 + 10.5 * xX(o + 4) - (u ? 1.6 :
+        .brake = i.cross = i.yaw = i.turn = i.evade = i.pullOver = 0, i.cruise = (lane ? 18 : 22) + 10.5 * xX(o + 4) - (u ? 1.6 :
         0), i.corner = 2.65 + xX(o + 5) * .95, i.headway = 1.12 + xX(o + 6) * .55, i.nextGap = SX(this._gap, xX(o +
           7)), i.prevGap = SX(this._gap, xX(o + 8)), i.far = hX - xX(o + 13) * 82, i.rearView = gX - xX(o + 14) * 49,
         i.preview = .24 * xX(o + 9), this._plan(i), i.speed = i.target, n && (i.speed = Math.min(i.speed, n.speed +
@@ -46580,41 +46609,72 @@ var wX = class {
         p = o + t.bodyWidth * .5,
         m = t.bias + .055 * Math.sin(t.phase + t.s * .015),
         h = m,
-        g = Math.abs(t.lateral) > 3.15 ? this.route.clearance?.(t.s, s) ?? 4.85 : dw;
-      if (t.pullOver = Math.max(0, t.pullOver - e), t.evade = Math.max(0, t.evade - e), t.pullOver > 0) Math.abs(l) <
-        7 && (t.pullOver = Math.max(1, t.pullOver)), g = Math.min(this.route.clearance?.(t.s, s) ?? 4.85, this.route
-          .clearance?.(t.s + s * 28, s) ?? 4.85), h = Math.min(3.96, g - .5 * t.width - .06);
-      else if ((d < -1 || t.evade > 0) && l > -6 && l < 3.2 * f + 8 && s * r.lateral > 0) {
-        g = this.route.clearance?.(t.s, s) ?? 4.85;
-        let e = .5 * t.width + .06,
-          n = g - e,
-          i = s * r.lateral;
-        h = fX(m, i > g * .5 ? uX(i - p - .18, e, m) : uX(i + p + .18, m, n), t.evade > 0 ? 1 : pX((3.2 * f + 8 - l) /
-          Math.max(4, 1.4 * f)))
+        inner = pacLaneWidth * t.lane,
+        g = t.lane ? this.route.clearance?.(t.s, s) ?? dw : pacLaneWidth;
+      // A car can move toward its outside edge to yield, but must never
+      // swerve into a parallel stream. Only the outer lane has a shoulder.
+      t.pullOver = Math.max(0, t.pullOver - e);
+      t.evade = Math.max(0, t.evade - e);
+      if (t.pullOver > 0) {
+        if (Math.abs(l) < 7) t.pullOver = Math.max(1, t.pullOver);
+        if (t.lane) g = Math.min(g, this.route.clearance?.(t.s + s * 28, s) ?? dw);
+        h = Math.min(inner + 3.96, g - .5 * t.width - .06);
+      } else if ((d < -1 || t.evade > 0) && l > -6 && l < 3.2 * f + 8 && Math.abs(u) < p + .6) {
+        const margin = .5 * t.width + .06;
+        const player = s * r.lateral;
+        const target = player > inner + pacLaneWidth * .5
+          ? uX(player - p - .18, inner + margin, m)
+          : uX(player + p + .18, m, g - margin);
+        h = fX(m, target, t.evade > 0 ? 1 : pX((3.2 * f + 8 - l) / Math.max(4, 1.4 * f)));
       }
       let _ = s * uX((h - s * t.lateral) * 2.6, -1.15, 2.3);
       t.cross += uX(_ - t.cross, -3.5 * e, 3.5 * e), t.lateral += t.cross * e;
       let v = t.width * .5 + .04;
-      (s * t.lateral < v || s * t.lateral > g - v) && (t.lateral = s * uX(s * t.lateral, v, g - v), t.cross = 0);
-      let y = uX((Math.min(Math.abs(t.lateral), g - Math.abs(t.lateral)) - t.width * .5) / Math.max(t.front, t.rear),
+      (s * t.lateral < inner + v || s * t.lateral > g - v) && (t.lateral = s * uX(s * t.lateral, inner + v, g - v), t.cross = 0);
+      let y = uX((Math.min(Math.abs(t.lateral) - inner, g - Math.abs(t.lateral)) - t.width * .5) / Math.max(t.front, t.rear),
         0, .22);
       t.yaw = uX(Math.atan2(s * t.cross, Math.max(10, c)), -y, y);
       let b = Math.atan(t.wheelbase * (t.yaw - t.lastYaw) / (e * Math.max(7, c)));
       t.turn += uX((b - t.turn) * (1 - Math.exp(-e * 15)), -e, e);
       let x = n ? s * (n.s - t.s) - t.front - n.rear : 1 / 0,
-        S = n ? n.speed : 0,
-        C = l - a - t.front;
-      C < x && l > 0 && Math.abs(u) < p + .06 && (x = C, S = Math.max(0, d));
+        S = n ? n.speed : 0;
+      // Use the nearest occupied bumper in this lane, including all guest drivers.
+      let gap = l>0 && Math.abs(u)<p+.25 ? l-a-t.front-.22 : Infinity;
+      let leaderSpeed = Math.max(0,d);
+      const drivers=this.convoy?.drivers;
+      if(drivers)for(const player of drivers){
+        const ahead=s*(player.s-t.s);
+        if(ahead<=0||ahead>320||Math.abs(player.lateral-t.lateral)>player.halfWidth+t.bodyWidth*.5+.25)continue;
+        const clearance=ahead-player.halfLength-t.front;
+        if(clearance<gap){gap=clearance;leaderSpeed=Math.max(0,player.velocity*s)}
+      }
+      const following=gap<=x;
+      if(following){x=gap;S=leaderSpeed}
       let w = 2.9 + t.headway * c,
         T = uX(.9 * (t.target - c), -3.4, 2.1);
       if (x < 170 && (T = Math.min(T, 1.18 * (S - c) + .45 * (x - w)), c > S)) {
         let e = (c * c - S * S) / (2 * Math.max(.2, x - 2.5));
         e > 2.5 && (T = Math.min(T, -e))
       }
+      // Start coasting before the normal following controller needs hard braking.
+      // Aim for about three metres of clear road at rest.
+      if(following && gap<320 && c>S){
+        const safe=Math.sqrt(S*S+2*2.45*Math.max(0,gap-3));
+        T=Math.min(T,1.8*(safe-c)-Math.min(2.45,(c-S)*.65));
+      }
       let E = T < -5.5;
       T = Math.max(E ? -9.6 : -4.5, T), t.acceleration += uX(T - t.acceleration, -(E ? 35 : 6) * e, 6 * e), t.speed =
         Math.max(0, c + t.acceleration * e);
       let D = .5 * (c + t.speed) * e;
+      if(following && S<.1 && c<.28 && gap<4.15){
+        t.speed=0;t.acceleration=0;D=0;
+      }
+      // Last-resort limit for a sudden cut-in, spawn or network jump.
+      if(gap<Infinity && D*t.scale>gap-1.45){
+        D=Math.max(0,gap-1.45)/t.scale;
+        t.speed=Math.min(t.speed,leaderSpeed);
+        t.acceleration=Math.min(0,t.acceleration);
+      }
       if (t.s += s * D * t.scale, n) {
         let e = t.front + n.rear + .65;
         (n.s - t.s) * s < e && (t.s = n.s - s * e, t.speed = Math.min(t.speed, n.speed))
@@ -46627,18 +46687,30 @@ var wX = class {
       (mX(t) !== this.density || !Number.isFinite(this._station) || Math.abs(e.s - this._station) > 12) && this.reset(
         e, t)
     }
-    step(e, t, n = this.density) {
+    step(e, t, n = this.density, unattended = false) {
+      if (this.convoy?.guest) {
+        // The host owns every NPC. Local contact affects only this car.
+        if (this.convoy.grace || !(e > 0)) return;
+        for (const car of this.convoy.guestLanes()[0]) {
+          if (Math.abs(t.s - car.s) < 7 && Math.abs(t.lateral - car.lateral) < 4.5) {
+            lX(this.route, t, {...car}, null, Math.sin(t.yaw), Math.cos(t.yaw));
+          }
+        }
+        return;
+      }
+      if (!unattended && this.convoy?.hostGhost) return;
+      const contact = !unattended && !this.convoy?.grace;
       if (this._sync(t, n), this._station = t.s, !this.density || !(e > 0)) return;
       let r = Math.sin(t.yaw || 0),
         i = Math.cos(t.yaw || 0),
         a = (t.speed || 0) * i - (t.sideSpeed || 0) * r,
         o = Math.abs(i) * 2.29 + Math.abs(r) * .926,
         s = Math.abs(r) * 2.29 + Math.abs(i) * .926;
-      for (let n = 0; n < 2; n++) {
+      for (let n = 0; n < this._lanes.length; n++) {
         let c = this._lanes[n];
-        this._fill(c, n === 0 ? 1 : -1);
+        this._fill(c, n % 2 === 0 ? 1 : -1);
         let l = null;
-        for (let n of c) this._drive(e, n, l, t, a, o, s), Math.abs(t.s - n.s) < 7 && Math.abs(t.lateral - n
+        for (let n of c) this._drive(e, n, l, t, a, o, s), contact && Math.abs(t.s - n.s) < 7 && Math.abs(t.lateral - n
           .lateral) < 4.5 && lX(this.route, t, n, l, r, i), l = n
       }
     }
@@ -46647,7 +46719,8 @@ var wX = class {
       let r = this._visible;
       r.length = 0;
       let i = dX(t);
-      for (let t of this._lanes)
+      const lanes = this.convoy?.guest ? this.convoy.guestLanes() : this._lanes;
+      for (let t of lanes)
         for (let n of t) {
           let t = fX(n.lastS, n.s, i),
             a = t - e.s;
@@ -46672,6 +46745,11 @@ var wX = class {
               n.spin, i), s.speed = fX(n.lastSpeed, n.speed, i), s.brake = fX(n.lastBrake, n.brake, i), s.distance =
             Math.abs(a), s.alpha = pX(a > 0 ? (n.far - a) / 114 : (n.rearView + a) / 81), r.push(s)
         }
+      // Keep the closest cars when a traffic jam exceeds the renderer pool.
+      if (r.length > dJ) {
+        r.sort((a, b) => a.distance - b.distance);
+        r.length = dJ;
+      }
       return r
     }
   },
@@ -46946,7 +47024,7 @@ function yZ(e, t, n, r, i) {
   let a = vZ(e.y, t, n),
     o = vZ(e.bank, t, n),
     s = Math.abs(i);
-  if (s <= 6.5) return a + o * i - .025;
+  if (s <= lw) return a + o * i - .025;
   let c = s - lw,
     l = o * Math.sign(i) * (lw + Math.min(c, 9)),
     u = sZ(0, 3, c),
@@ -47123,7 +47201,7 @@ var bZ = class {
       let n = aZ(e + pZ, 0, 138e3),
         r = Math.min(137999, Math.floor(n)),
         i = _w(e, t, yZ(this.table, r, n - r, e, t));
-      return !this.districts || t < 7.5 || t > 65 ? i : (this.horizontal(e, t, gZ), oD(this.districts, e, t, i, gZ.x,
+      return !this.districts || t < lw + 1 || t > 65 ? i : (this.horizontal(e, t, gZ), oD(this.districts, e, t, i, gZ.x,
         gZ.z))
     }
     horizontal(e, t, n = new B) {
@@ -47497,7 +47575,8 @@ var dQ = e => Math.max(-rY, Math.min(rY, e)),
       <dt>Steer</dt><dd>A &nbsp; D &nbsp; / &nbsp; ← &nbsp; →</dd>
       <dt>Reverse</dt><dd>Stop, then hold S</dd>
       <dt>Shift down / up</dt><dd>Q &nbsp; E</dd>
-      <dt>Manual / automatic</dt><dd>M</dd>
+      <dt>Route map</dt><dd>M</dd>
+      <dt>Manual / automatic</dt><dd>G</dd>
       <dt>Navigation / media</dt><dd>Click the map or press N</dd>
       <dt>Instrument layout</dt><dd>T</dd>
       <dt>Handbrake</dt><dd>Space</dd>
@@ -47943,6 +48022,9 @@ var CQ = e => (Math.max(0, e) / 1e3).toLocaleString(`en-US`, {
                 n.shift(-1);
                 break;
               case `KeyM`:
+                e.openRouteMap?.();
+                break;
+              case `KeyG`:
                 n.toggleManual();
                 break;
               case `KeyT`:
@@ -47962,7 +48044,7 @@ var CQ = e => (Math.max(0, e) / 1e3).toLocaleString(`en-US`, {
               `KeyW` || t.code === `Enter` && document.activeElement?.id === `point`) && (t.preventDefault(), i
               .start(), t.code === `Enter`) || (t.code === `KeyP` || t.code === `Escape` && !e.paused ? (t
               .preventDefault(), t.repeat || (e.paused ? i.start() : e.pause(!0))) : e.paused || (hQ.includes(
-              t.code) && t.preventDefault(), t.repeat || (s.add(t.code), (hQ.includes(t.code) || [`KeyM`,
+              t.code) && t.preventDefault(), t.repeat || (s.add(t.code), (hQ.includes(t.code) || [`KeyG`,
               `KeyQ`, `KeyE`, `KeyT`
             ].includes(t.code)) && e.activate(), k(t.code))))
           }), addEventListener(`keyup`, e => s.delete(e.code)), a.addEventListener(`contextmenu`, e => e
@@ -48040,7 +48122,7 @@ var CQ = e => (Math.max(0, e) / 1e3).toLocaleString(`en-US`, {
                     [9, `menu`],
                     [4, `KeyQ`],
                     [5, `KeyE`],
-                    [3, `KeyM`],
+                    [3, `KeyG`],
                     [1, `KeyR`],
                     [2, `KeyT`],
                     [11, `KeyC`]
@@ -48549,7 +48631,7 @@ var CQ = e => (Math.max(0, e) / 1e3).toLocaleString(`en-US`, {
         traffic: e,
         trafficDensity: t
       } = this.config;
-      this.traffic.reset(this.car, e ? t * .01 : 0, this.replaySeed ?? Math.random() * 4294967296 | 0), this.engine
+      this.traffic.reset(this.car, this.inConvoy ? this.convoyDensity || 0 : e ? t * .01 : 0, this.replaySeed ?? Math.random() * 4294967296 | 0), this.engine
         .light.refresh()
     }
     activate() {
@@ -48557,7 +48639,7 @@ var CQ = e => (Math.max(0, e) / 1e3).toLocaleString(`en-US`, {
         .start().catch(console.warn)), document.body.classList.remove(`awake`)
     }
     pause(e) {
-      e !== this.paused && (this.controls.clear(), this.paused = e, this.engine.menuView(e), this.hud.pause(e), e ? (
+      e !== this.paused && (this.controls.clear(), this.paused = e, this.convoyLabels?.(), this.engine.menuView(e), this.hud.pause(e), e ? (
         this.audio.suspend(), this.media?.pause(), this.panel.show(this.done), this.engine.driver.zoom = 0, this
         .redraw()) : (this.done && (this.car.reset(), this.pose.reset(), this.resetTraffic(), this.done = !1, this
           .engine.driver.reset()), this.panel.hide(), this.intro ? (this.intro = !1, this.activate()) : this
@@ -48578,6 +48660,10 @@ var CQ = e => (Math.max(0, e) / 1e3).toLocaleString(`en-US`, {
       this.dirty = !0
     }
     render(e) {
+      // The local clock may stop or ramp while the multiplayer world keeps ticking.
+      const worldDt=this.inConvoy ? (this.worldDelta ?? e) : e;
+      this.worldDelta=0;
+      this.worldOffset=(this.worldOffset||0)+worldDt-e;
       for (this.elapsed += e; this.elapsed >= e$;)
         if (this.intro || (this.elapsed < 2 * e$ && this.pose.capture(), this.car.step(e$, this.input)), this.traffic
           .step(e$, this.car), this.elapsed -= e$, this.time += e$, this.car.s >= this.route.length) {
@@ -48585,18 +48671,31 @@ var CQ = e => (Math.max(0, e) / 1e3).toLocaleString(`en-US`, {
           break
         } let t = this.done ? this.car : this.pose.sample(this.elapsed / e$),
         n = t === this.car ? this.time : this.time + this.elapsed - e$;
-      this.engine.draw(t, this.input, n, e, this.elapsed / e$), this.media?.sync();
+      this.convoyFrame?.();
+      this.engine.draw(t, this.input, n+this.worldOffset, worldDt, this.elapsed / e$), this.media?.sync();
+      this.convoyLabels?.();
       let r = this.engine.frame;
       this.active && !this.paused && this.audio.update(this.car, e, r.road, r.traffic), this.dirty = !1
     }
     loop(e) {
       let t = this.last ? Math.min(.09, Math.max(0, (e - this.last) / 1e3)) : 0;
+      if(this.inConvoy){
+        this.convoyClock?.();
+        this.worldDelta=(this.worldDelta||0)+t;
+        if(this.media.mode==='open' && this.worldDelta>=1/30)this.dirty=true;
+      }
       if (this.last = e, this.portrait) requestAnimationFrame(this.loop);
       else if (this.media.active) this.media.tick(t), requestAnimationFrame(this.loop);
       else {
-        if (this.controls.sample(t), this.paused) this.intro && !document.hidden ? (this.previewAge += t, (this
-            .dirty || this.previewAge >= 1 / 24) && (this.render(this.previewAge), this.previewAge = 0)) : this
-          .dirty && this.render(0);
+        this.controls.sample(t);
+        if(this.paused){
+          if(this.inConvoy){
+            if(!document.hidden && (this.dirty||this.worldDelta>=1/30))this.render(0);
+          }else if(this.intro&&!document.hidden){
+            this.previewAge+=t;
+            if(this.dirty||this.previewAge>=1/24){this.render(this.previewAge);this.previewAge=0}
+          }else if(this.dirty)this.render(0);
+        }
         else {
           if (this.render(this.media.roadDelta(t)), ++this.frames, e - this.sampleTime >= 700) {
             let t = 1e3 * this.frames / (e - this.sampleTime);
@@ -48617,6 +48716,20 @@ var CQ = e => (Math.max(0, e) / 1e3).toLocaleString(`en-US`, {
     const game = new t$(document.querySelector('#drive'));
     const sync = i(game);
     await game.launch(boot.stageUpdate);
+    let garageAsset;
+    const loadGT3 = url => garageAsset ??= new _7().setMeshoptDecoder(hS).loadAsync(url).catch(err => {
+      garageAsset = undefined; throw err;
+    });
+    const loadCar = async url => {
+      const gltf = await loadGT3(url);
+      const scene = gltf.scene.clone(true);
+      scene.traverse(o => {
+        if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone();
+      });
+      return {scene};
+    };
+    attachConvoy(game, loadCar);
+    attachGarage(game, loadCar);
     sync();
   } catch (error) {
     console.error(error);

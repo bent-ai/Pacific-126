@@ -9,6 +9,7 @@ export function createMediaDrive(game, createPanel) {
   let phase = 'road', elapsed = 0, locked = false;
   let savedInput, entrySpeed = 1, entryFocus = 0;
   let ramp = null;
+  let map = null;
   // Schedule the whole fade on the audio clock. A late WebGL frame must
   // never compress the missed portion of the fade into a single volume step.
   // The settings slider and pause/resume still control the master gain.
@@ -27,8 +28,9 @@ export function createMediaDrive(game, createPanel) {
     }
   }
 
-  function enter() {
+  function enter(roadMap = null, stopped = false) {
     if (phase !== 'road' || game.paused || game.done || game.intro) return false;
+    map = roadMap;
     entrySpeed = ramp?.speed ?? 1;
     entryFocus = engine.focusAmount;
     fadeDrive(0, ENTRY);
@@ -42,17 +44,30 @@ export function createMediaDrive(game, createPanel) {
     if (locked) document.exitPointerLock();
     document.body.classList.add('pcm-active');
     canvas.classList.remove('pcm-target');
+    if (map) {
+      // Keep the road camera in place. The map has no console to zoom into.
+      engine.focusAmount = 0;
+      if (stopped) {
+        phase = 'open';
+        elapsed = ENTRY;
+        audio.suspend();
+      }
+      map.show();
+    }
     return true;
   }
 
   function back() {
-    if (phase !== 'open') return;
+    if (phase !== 'open' && !(map && phase === 'in')) return;
     const now = performance.now();
-    panel.hide();
+    const speed = phase === 'open' ? 0 : entrySpeed * (1 - smooth(elapsed / ENTRY));
+    const fromMap = !!map;
+    (map || panel).hide();
+    map = null;
     restoreControls();
-    ramp = {last:now, elapsed:0, speed:0};
-    hud.showRate(0);
-    fadeDrive(1, RAMP, 0);
+    ramp = {last:now, elapsed:0, speed, start:speed, fromMap};
+    hud.showRate(speed);
+    fadeDrive(1, RAMP, speed);
     audio.resume();
     canvas.focus({preventScroll:true});
     if (locked && !document.pointerLockElement) {
@@ -72,7 +87,7 @@ export function createMediaDrive(game, createPanel) {
 
   function tick(dt) {
     if (phase === 'open') {
-      if (game.dirty) { game.render(0); panel.layout(); }
+      if (game.dirty) { game.render(0); if (!map) panel.layout(); }
       return;
     }
     const before = elapsed;
@@ -80,11 +95,13 @@ export function createMediaDrive(game, createPanel) {
     const progress = elapsed / ENTRY;
     const speed = entrySpeed * (1 - smooth(progress));
     const midSpeed = entrySpeed * (1 - smooth((elapsed + before) / (2 * ENTRY)));
-    engine.focusAmount = entryFocus + (1 - entryFocus) * smooth(Math.max(0, (progress - .32) / .68));
+    engine.focusAmount = map ? 0 : entryFocus + (1 - entryFocus) * smooth(Math.max(0, (progress - .32) / .68));
     engine.slowMotion = (1 - speed) * (1 - engine.focusAmount);
     Object.assign(game.input, savedInput);
     game.render((elapsed - before) * midSpeed);
     if (game.done) {
+      map?.hide();
+      map = null;
       restoreControls();
       engine.focusAmount = engine.slowMotion = 0;
       audio.suspend();
@@ -94,7 +111,8 @@ export function createMediaDrive(game, createPanel) {
     if (elapsed >= ENTRY) {
       audio.suspend();
       phase = 'open';
-      panel.show();
+      if (map) map.ready();
+      else panel.show();
     }
   }
 
@@ -106,13 +124,14 @@ export function createMediaDrive(game, createPanel) {
     if (ramp.last !== null) ramp.elapsed += (now - ramp.last) / 1000;
     ramp.last = now;
     const progress = Math.min(1, ramp.elapsed / RAMP);
-    ramp.speed = smooth(progress);
-    engine.focusAmount = 1 - smooth(Math.min(1, ramp.elapsed / RETURN_CAMERA));
+    const start = ramp.start;
+    ramp.speed = start + (1 - start) * smooth(progress);
+    engine.focusAmount = ramp.fromMap ? 0 : 1 - smooth(Math.min(1, ramp.elapsed / RETURN_CAMERA));
     engine.slowMotion = (1 - ramp.speed) * (1 - engine.focusAmount);
     hud.showRate(ramp.speed);
     const middle = Math.min(1, (previous + ramp.elapsed) / (2 * RAMP));
     if (progress >= 1) ramp = null;
-    return dt * smooth(middle);
+    return dt * (start + (1 - start) * smooth(middle));
   }
 
   function pause() {
@@ -137,6 +156,12 @@ export function createMediaDrive(game, createPanel) {
   return {
     enter, back, tick, roadDelta, pause, rotate, sync:panel.sync,
     get active() { return phase !== 'road'; },
+    get ghost() { return phase !== 'road' || !!ramp || !!game.arrivalBlocked; },
+    get driveRate() {
+      if (phase === 'open') return 0;
+      if (phase === 'in') return entrySpeed * (1 - smooth(elapsed / ENTRY));
+      return ramp?.speed ?? 1;
+    },
     get mode() { return phase; }
   };
 }

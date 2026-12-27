@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "ws": "8.23.4"
+  },
+  "name": "pacific-126-multiplayer",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/map.mjs && node tests/motion.mjs && node tests/rooms.mjs && node tests/road.mjs && node tests/braking.mjs"
+  },
+  "private": true
+}

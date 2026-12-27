@@ -10,7 +10,7 @@ export function bind(game, config, save) {
   const rainSwitch = document.getElementById('driveRain');
   const daylight = document.getElementById('daylight');
   const baseClock = engine.frame.clockStart;
-  function apply() {
+  function apply(event) {
     config.night = nightSwitch.checked;
     config.rain = rainSwitch.checked;
     night.value = Number(config.night);
@@ -19,12 +19,19 @@ export function bind(game, config, save) {
     engine.frame.clockStart = config.night ? 1320 : baseClock;
     engine.film.reset = true;
     engine.light.refresh();
-    save();
+    if (event) save();
     game.redraw();
   }
   nightSwitch.checked = config.night;
   rainSwitch.checked = config.rain;
   nightSwitch.onchange = rainSwitch.onchange = apply;
+  game.setRoomWeather = (isNight, isRain) => {
+    const saved = [config.night, config.rain];
+    nightSwitch.checked=isNight;
+    rainSwitch.checked=isRain;
+    apply();
+    [config.night, config.rain]=saved;
+  };
   apply();
 }
 
