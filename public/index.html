@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#111315">
+<title>Pacific 126 · Porsche 911 GT3</title>
+<link rel="icon" href="data:,">
+<style>*{box-sizing:border-box}body{color:#fff;background:#101214;margin:0;font:15px system-ui,sans-serif;overflow:hidden}#drive{touch-action:none;outline:none;width:100vw;height:100dvh;display:block}#loading{color:#f4f2eb;z-index:20;background:#141619;flex-direction:column;justify-content:center;align-items:center;transition:opacity .42s;display:flex;position:fixed;inset:0}#loading span{letter-spacing:.25em;color:#c3c4c5;text-transform:uppercase;font-size:11px}#loading h1{letter-spacing:-.046em;margin:14px 0 29px;font:650 clamp(28px,5.5vw,76px)/1 system-ui}#loading progress{accent-color:#ecb928;border:0;width:240px;height:2px}#loading progress::-webkit-progress-bar{background:#363636}#loading progress::-webkit-progress-value{background:#f5bd2c}#status{color:#c3c4c5;text-align:center;max-width:600px;padding:0 18px;font-size:13px}#rotatePhone{color:#fff;text-align:center;background:0 0;border:0;max-width:min(360px,92vw);padding:22px}#rotatePhone::backdrop{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);background:radial-gradient(at 50% 45%,#20252cf7,#090b0efc 76%)}#rotatePhone svg{color:#ffce4a;width:96px;height:96px}#rotatePhone h2{letter-spacing:-.035em;margin:19px 0 10px;font:600 25px/1.18 system-ui}#rotatePhone p{color:#b7bdc6;margin:0;font:15px/1.5 system-ui}#rotatePhone button{color:#101214;background:#ffce4a;border:0;border-radius:6px;margin:24px 0 0;padding:12px 28px;font-weight:650}[hidden]{display:none!important}#loading{padding:18px;overflow:auto;text-align:center}#loading h1{margin-bottom:22px}#loading #status{font-size:15px;margin:16px auto 4px}#progressInfo{font-size:13px;color:#aaaeb4;min-height:20px;font-variant-numeric:tabular-nums}#loadActions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:16px}#loadActions a,#loadActions button{border-radius:6px;color:#eee;background:#292d33;border:1px solid #51565d;font:500 14px system-ui;padding:10px 14px;text-decoration:none;cursor:pointer}#loadActions #retryLoad{color:#151515;background:#f5bd2c;border-color:#f5bd2c}#slowHint{font-size:14px;max-width:390px;color:#bfc4cb;line-height:1.45;margin:14px 0 0}#loading progress{max-width:75vw;height:4px}@media(max-height:380px){#loading{justify-content:safe center}#loading h1{margin:4px auto 10px}#loadActions{margin-top:7px}}</style>
+  <script id="entryModule" type="module" crossorigin src="./assets/game.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/game.css">
+  <link rel="stylesheet" href="./assets/drive-hud.css?v=weather1">
+<link rel="modulepreload" href="./assets/coast-weather.js?v=7">
+<link rel="modulepreload" href="./assets/drive-hud.js?v=5">
+<link rel="modulepreload" href="./assets/media-drive.js?v=6">
+<link rel="preload" href="./model/cockpit-v1.bin" as="fetch" crossorigin>
+<link rel="preload" href="./terrain/relief.bin" as="fetch" crossorigin>
+<link rel="preload" href="./traffic/v1/fleet.bin" as="fetch" crossorigin fetchpriority="low">
+<link rel="preload" href="./legs/driver-v1.bin" as="fetch" crossorigin fetchpriority="low">
+<link rel="preload" href="./hands/grip-v1.bin" as="fetch" crossorigin fetchpriority="low">
+</head>
+<body>
+<canvas id="drive" tabindex="0" aria-label="Drive a Porsche 911 GT3"></canvas>
+<div id="loading"><span>Cypress Point &nbsp; · &nbsp; 126 km</span><h1>911 GT3</h1><progress max="100" value="2" aria-label="Loading game"></progress><p id="status" role="status">Loading Pacific 126…</p><div id="progressInfo"></div>
+<div id="loadActions" hidden>
+<button id="retryLoad" type="button">Retry</button>
+<a id="lightLoad" href="?q=0">Lower graphics</a>
+
+</div>
+<p id="slowHint" hidden>Opening from X? Use the browser menu to open this link in Chrome or Safari.</p>
+<noscript>Enable JavaScript to play Pacific 126.</noscript></div>
+<div id="driveHud" hidden>
+  <div class="route-strip">
+    <div class="route-readout" aria-hidden="true"><b></b><span></span></div>
+    <div class="route-track" role="progressbar" aria-label="Route distance in kilometers" aria-valuemin="0"><div class="route-fill"></div></div>
+  </div>
+  <div class="drive-rate">
+    <div class="rate-caption"><span>Game speed</span><b>0.00×</b></div>
+    <div class="rate-track" aria-hidden="true"><i></i></div>
+  </div>
+  <div class="drive-keys" hidden role="group" aria-label="Driving shortcuts">
+    <span><kbd data-codes="KeyW ArrowUp">W</kbd>Gas</span>
+    <span><kbd data-codes="KeyS ArrowDown">S</kbd>Brake</span>
+    <span><kbd data-codes="KeyA ArrowLeft">A</kbd><kbd data-codes="KeyD ArrowRight">D</kbd>Steer</span>
+    <span class="extra"><kbd data-codes="Space">Space</kbd>Handbrake</span>
+    <span class="wide"><kbd data-codes="KeyR">R</kbd>Reset</span>
+    <span><kbd data-codes="KeyN">N</kbd>Media</span>
+    <span><kbd data-codes="Escape KeyP">Esc</kbd>Pause</span>
+    <span><kbd data-codes="KeyH">H</kbd>HUD</span>
+  </div>
+</div>
+<dialog id="rotatePhone" aria-labelledby="rotateTitle" aria-describedby="rotateHelp">
+  <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <g transform="rotate(-32 48 48)"><rect x="15" y="30" width="66" height="36" rx="6" stroke="white"/><path d="M74 44v8" stroke="white"/></g>
+    <path d="M10 39A40 40 0 0 1 46 9m-8 10 9-10-11-6M86 57a40 40 0 0 1-36 30m8-10-9 10 11 6"/>
+  </svg>
+  <h2 id="rotateTitle">Rotate your phone</h2><p id="rotateHelp">Turn your phone sideways to drive. If the screen stays upright, enable auto-rotate.</p>
+  <button type="button">Full screen</button>
+</dialog>
+<script>
+(function () {
+  const get = id => document.getElementById(id);
+  const wrap = get('loading'), bar = wrap.querySelector('progress');
+  const status = get('status'), count = get('progressInfo'), choices = get('loadActions');
+  const low = new URL(location.href);
+  low.searchParams.set('q','0');
+  const isLow = new URLSearchParams(location.search).get('q')==='0';
+  const phone = /iPhone|iPad|iPod|Android|Twitter\//i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints>1 && /Macintosh/.test(navigator.userAgent));
+  get('lightLoad').href=low.href;
+  get('lightLoad').hidden=isLow;
+  get('retryLoad').onclick=()=>location.reload();
+
+  let done=false, failure=false, stage=2, bytes=0, observer, seen=new Set();
+  let last=Date.now(), began=last;
+  const repaint=()=>{
+    const elapsed=Math.floor((Date.now()-began)/1000);
+    count.textContent=(bytes>0?(bytes/1000000).toFixed(1)+' MB ready  ·  ':'') + elapsed+' s';
+    const now=Date.now();
+    if(now-last>18000 || elapsed>=35) choices.hidden=false;
+    if(now-last>26000) get('slowHint').hidden=false;
+  };
+  const clock=setInterval(repaint,1000);
+  const stop=()=>{clearInterval(clock);if(observer) observer.disconnect()};
+  const fail=error=>{
+    const msg=String(error && error.message || error || '');
+    const graphics=/WebGL|context lost|graphics connection|out of memory/i.test(msg);
+    failure=true;stop();wrap.hidden=false;choices.hidden=false;
+    const rotate=get('rotatePhone');
+    if(rotate && rotate.open && rotate.close) rotate.close();
+    status.textContent=graphics ? '3D graphics unavailable. Try Chrome or Safari with hardware acceleration.' :
+      'Could not finish loading. Check your connection and try again.';
+    count.textContent=error && error.asset ? 'File: '+error.asset.split('/').pop() : '';
+    get('slowHint').hidden=false;
+    bar.removeAttribute('value');bar.hidden=true;
+  };
+  function stageUpdate(value,label){
+    if(value===0){fail(label);return}
+    if(failure && value!==100)return;
+    stage=value;last=Date.now();
+    bar.value=Math.max(bar.value,value);
+    status.textContent=label;
+    if(value===100){done=true;stop();wrap.hidden=true}
+  }
+  window.PacificBoot={fail,stageUpdate,phone};
+  get('entryModule').addEventListener('error',()=>fail('Module unavailable'));
+  get('drive').addEventListener('webglcontextlost',()=>fail('WebGL context lost'));
+  window.addEventListener('error',e=>{if(!done && e.error)fail(e.error)});
+  try {
+    observer=new PerformanceObserver(list=>{
+      if(done||failure)return;
+      for(const entry of list.getEntries()){
+        const url=new URL(entry.name);
+        if(url.origin!==location.origin || seen.has(url.pathname) || entry.responseStatus>=400)continue;
+        seen.add(url.pathname);
+        bytes+=entry.encodedBodySize || entry.decodedBodySize || 0;
+        last=Date.now();
+      }
+      // Also advance between engine milestones as individual assets complete.
+      if(stage<79)bar.value=Math.max(bar.value,Math.min(77,Math.round(bytes/700000)));
+      repaint();
+    });
+    observer.observe({type:'resource',buffered:true});
+  } catch {}
+  repaint();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+Traffic vehicles for Pacific 126
+Each original 3D model below is used under Creative Commons Attribution 4.0.
+https://creativecommons.org/licenses/by/4.0/
+Adaptations include scale, mesh repairs, wheels, lights, materials,
+plate mounts, ambient occlusion and three compressed levels of detail.
+
+Tesla M3 model by wintrez (https://sketchfab.com/wintrez)
+https://sketchfab.com/3d-models/tesla-m3-model-3a602469d7874d1397efa67182198705
+
+Family SUV by vinish.dev
+https://vinish.dev/free-3d-models/pickups-and-suvs
+
+Ford ranger raptor by haraldina (https://sketchfab.com/haraldina)
+https://sketchfab.com/3d-models/ford-ranger-raptor-fffd6f07668a467095718c5e062348e2
+
+Golf R32 by Nick Broad (https://sketchfab.com/nickbroad)
+https://sketchfab.com/3d-models/golf-r32-8171332b39be45e896a7fdf3c3e66354
+
+Muscle Coupe by vinish.dev
+https://vinish.dev/free-3d-models/realistic-cars
+
+FedEx van by memoov (https://sketchfab.com/movartD)
+https://sketchfab.com/3d-models/fedex-van-554a6a4d30d342f2aca8735aaa69f954
+
+Honda Civic Type-R by shindedhirendra780 (https://sketchfab.com/shindedhirendra780)
+https://sketchfab.com/3d-models/honda-civic-type-r-770a5c9b025449f59769d8cd27d915bb
+
+2014 Toyota Corolla E180 EU (with interior) by Armored Wave (https://sketchfab.com/armoredwave)
+https://sketchfab.com/3d-models/2014-toyota-corolla-e180-eu-with-interior-36f95efb0585464cae43a25a3b3392e8
+
+Mazda CX-5 by tnnv (https://sketchfab.com/tnnv)
+https://sketchfab.com/3d-models/mazda-cx-5-0ca0354c7b2a41bbb84c835ff046e8e5
+
+Executive Sedan by vinish.dev
+https://vinish.dev/free-3d-models/realistic-cars
+
+Electric Fastback by vinish.dev
+https://vinish.dev/free-3d-models/realistic-cars
+
+2017 Mini Countryman by razor24 (https://sketchfab.com/razor24)
+https://sketchfab.com/3d-models/2017-mini-countryman-8d5fd459a54d4a529c2be4c7ac444b01
+
+2015 Audi Q7 by razor24 (https://sketchfab.com/razor24)
+https://sketchfab.com/3d-models/2015-audi-q7-65917c52e0b24f1289126128600ed7aa
+
+2015 Hyundai Tucson by razor24 (https://sketchfab.com/razor24)
+https://sketchfab.com/3d-models/2015-hyundai-tucson-7674a3bd168a451daf73fc0a33d39589
+
+2014 Fiat Ducato by razor24 (https://sketchfab.com/razor24)
+https://sketchfab.com/3d-models/2014-fiat-ducato-8a651ad182414bb0a8b6c6d8d5bd7c01
+
+2015 Audi TT Convertible by razor24 (https://sketchfab.com/razor24)
+https://sketchfab.com/3d-models/2015-audi-tt-convertible-80cc29628e1b407d8e14d5ae0710f6fe
+
+Jeep Renegade 2016 by Jose Bronze (https://sketchfab.com/pinceladas3d)
+https://sketchfab.com/3d-models/jeep-renegade-2016-192f7e81dce84c6780434f692a0f96c5
+
+Hyundai Ioniq 5 - Lowpoly by andikapratamaw (https://sketchfab.com/andikapratamaw)
+https://sketchfab.com/3d-models/hyundai-ioniq-5-lowpoly-675e78311e8440d88714bd212cb7a8fb
+
+Mercedes Benz 190 by diw3d (https://sketchfab.com/diwdiw)
+https://sketchfab.com/3d-models/mercedes-benz-190-004b5ef0bc1d4a42940e95bffd01f64e
+
+2006 Subaru Impreza WRX STI by iammoney45 (https://sketchfab.com/iammoney45)
+https://sketchfab.com/3d-models/2006-subaru-impreza-wrx-sti-d2a7a11fec074476a797fec81ac4b0e8
+
+Source archives under the Open Data Commons Attribution License 1.0
+Objaverse by the Allen Institute for AI
+https://huggingface.co/datasets/allenai/objaverse
+TexVerse by Yibo Zhang, Li Zhang, Rui Ma and Nan Cao (2025)
+https://huggingface.co/datasets/YiboZhang2001/TexVerse
+https://huggingface.co/datasets/YiboZhang2001/TexVerse-1K
+https://opendatacommons.org/licenses/by/1-0/
+The existing levels of detail are packaged separately for progressive loading.

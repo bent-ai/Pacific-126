@@ -1,0 +1,278 @@
+PACIFIC 126
+First-person driving simulator
+
+This independent project follows a fictional 126 km coastal route.
+It has no affiliation with Porsche AG. Trademarks belong to their respective owners.
+Graphics, sound and physics have been adapted for interactive use.
+Driving dynamics approximate those of the production car.
+
+───────────────────────────────────────────────
+
+Vehicle and cockpit
+
+Porsche 911 GT3 2022 by kevin (ケビン) / @sohyalebret
+https://sketchfab.com/3d-models/porsche-911-gt3-2022-39df8be273464c6980171f5758bfde97
+https://sketchfab.com/sohyalebret
+
+The model and textures are adapted under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+
+Changes for Pacific GT3 include metric scaling, corrected axes, isolated steering,
+pedals, shift paddles and display surfaces, PBR materials, rounded controls,
+fitted inner panels, removal of redundant screen imagery, baked ambient occlusion,
+mesh simplification, batching and compression.
+
+The source file was obtained through TexVerse by Yibo Zhang, Li Zhang, Rui Ma
+and Nan Cao (2025). The database is published under Open Data Commons Attribution.
+https://huggingface.co/datasets/YiboZhang2001/TexVerse
+https://opendatacommons.org/licenses/by/1-0/
+
+This is an independent visualization. No affiliation with or endorsement by
+Porsche, the artist or the archive is implied. All trademarks belong to their
+respective owners.
+
+───────────────────────────────────────────────
+
+Mirrors
+
+gt3.webp contains two projections of rear bodywork and trim from
+Porsche 911 GT3 2022 by kevin (ケビン) / @sohyalebret.
+https://sketchfab.com/3d-models/porsche-911-gt3-2022-39df8be273464c6980171f5758bfde97
+
+The original model is licensed under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+The adaptation scales and reorients the source geometry, smooths the normals,
+adds rear stone guards and encodes projected normals, finish masks, depth
+and coverage into a WebP texture.
+See ../model/credits.txt for the TexVerse archive credit and source details.
+
+───────────────────────────────────────────────
+
+Engine recordings
+
+Porsche 911 GT3 (992) engine recordings
+
+The engine samples in gt3.wav are adaptations of the following recordings.
+Both are licensed under Creative Commons Attribution 3.0 Unported.
+https://creativecommons.org/licenses/by/3.0/
+
+Acceleration, deceleration and gear changes
+
+Porsche 911 GT3 992 Insane sound
+Mr.Alexandre, 26 June 2022
+https://www.youtube.com/watch?v=PqvY5ONBjxw
+https://commons.wikimedia.org/wiki/File:Porsche_992_-_engine_and_exhaust_sound_%28YouTube_PqvY5ONBjxw%29.opus
+
+Idle, recorded with an aftermarket exhaust
+
+Porsche 992 GT3 Idle Revving w/ Valvetronic Fi EXHAUST Catback X Do It Racing
+FiExhaust, via CARSMANIA, 11 February 2022
+https://www.youtube.com/watch?v=d62PjBvHilI
+https://www.youtube.com/watch?v=-ZK8A1PT-4k
+https://commons.wikimedia.org/wiki/File:Porsche_911_GT3_%28992%29_with_Fi_Exhaust_-_engine_and_exhaust_sound_%28YouTube_-ZK8A1PT-4k%29.opus
+
+The adaptations isolate engine sounds, mix to mono, align firing cycles,
+adjust pitch, timing, EQ and levels, crossfade loop boundaries and resample.
+The game mixes the exterior recordings into a simulated cabin.
+Use of the recordings does not imply endorsement by their authors.
+
+───────────────────────────────────────────────
+
+Traffic vehicles
+
+Traffic vehicles for Pacific 126
+Each original 3D model below is used under Creative Commons Attribution 4.0.
+https://creativecommons.org/licenses/by/4.0/
+Adaptations include scale, mesh repairs, wheels, lights, materials,
+plate mounts, ambient occlusion and three compressed levels of detail.
+
+Tesla M3 model by wintrez (https://sketchfab.com/wintrez)
+https://sketchfab.com/3d-models/tesla-m3-model-3a602469d7874d1397efa67182198705
+
+Family SUV by vinish.dev
+https://vinish.dev/free-3d-models/pickups-and-suvs
+
+Ford ranger raptor by haraldina (https://sketchfab.com/haraldina)
+https://sketchfab.com/3d-models/ford-ranger-raptor-fffd6f07668a467095718c5e062348e2
+
+Golf R32 by Nick Broad (https://sketchfab.com/nickbroad)
+https://sketchfab.com/3d-models/golf-r32-8171332b39be45e896a7fdf3c3e66354
+
+Muscle Coupe by vinish.dev
+https://vinish.dev/free-3d-models/realistic-cars
+
+FedEx van by memoov (https://sketchfab.com/movartD)
+https://sketchfab.com/3d-models/fedex-van-554a6a4d30d342f2aca8735aaa69f954
+
+Honda Civic Type-R by shindedhirendra780 (https://sketchfab.com/shindedhirendra780)
+https://sketchfab.com/3d-models/honda-civic-type-r-770a5c9b025449f59769d8cd27d915bb
+
+2014 Toyota Corolla E180 EU (with interior) by Armored Wave (https://sketchfab.com/armoredwave)
+https://sketchfab.com/3d-models/2014-toyota-corolla-e180-eu-with-interior-36f95efb0585464cae43a25a3b3392e8
+
+Mazda CX-5 by tnnv (https://sketchfab.com/tnnv)
+https://sketchfab.com/3d-models/mazda-cx-5-0ca0354c7b2a41bbb84c835ff046e8e5
+
+Executive Sedan by vinish.dev
+https://vinish.dev/free-3d-models/realistic-cars
+
+Electric Fastback by vinish.dev
+https://vinish.dev/free-3d-models/realistic-cars
+
+2017 Mini Countryman by razor24 (https://sketchfab.com/razor24)
+https://sketchfab.com/3d-models/2017-mini-countryman-8d5fd459a54d4a529c2be4c7ac444b01
+
+2015 Audi Q7 by razor24 (https://sketchfab.com/razor24)
+https://sketchfab.com/3d-models/2015-audi-q7-65917c52e0b24f1289126128600ed7aa
+
+2015 Hyundai Tucson by razor24 (https://sketchfab.com/razor24)
+https://sketchfab.com/3d-models/2015-hyundai-tucson-7674a3bd168a451daf73fc0a33d39589
+
+2014 Fiat Ducato by razor24 (https://sketchfab.com/razor24)
+https://sketchfab.com/3d-models/2014-fiat-ducato-8a651ad182414bb0a8b6c6d8d5bd7c01
+
+2015 Audi TT Convertible by razor24 (https://sketchfab.com/razor24)
+https://sketchfab.com/3d-models/2015-audi-tt-convertible-80cc29628e1b407d8e14d5ae0710f6fe
+
+Jeep Renegade 2016 by Jose Bronze (https://sketchfab.com/pinceladas3d)
+https://sketchfab.com/3d-models/jeep-renegade-2016-192f7e81dce84c6780434f692a0f96c5
+
+Hyundai Ioniq 5 - Lowpoly by andikapratamaw (https://sketchfab.com/andikapratamaw)
+https://sketchfab.com/3d-models/hyundai-ioniq-5-lowpoly-675e78311e8440d88714bd212cb7a8fb
+
+Mercedes Benz 190 by diw3d (https://sketchfab.com/diwdiw)
+https://sketchfab.com/3d-models/mercedes-benz-190-004b5ef0bc1d4a42940e95bffd01f64e
+
+2006 Subaru Impreza WRX STI by iammoney45 (https://sketchfab.com/iammoney45)
+https://sketchfab.com/3d-models/2006-subaru-impreza-wrx-sti-d2a7a11fec074476a797fec81ac4b0e8
+
+Source archives under the Open Data Commons Attribution License 1.0
+Objaverse by the Allen Institute for AI
+https://huggingface.co/datasets/allenai/objaverse
+TexVerse by Yibo Zhang, Li Zhang, Rui Ma and Nan Cao (2025)
+https://huggingface.co/datasets/YiboZhang2001/TexVerse
+https://huggingface.co/datasets/YiboZhang2001/TexVerse-1K
+https://opendatacommons.org/licenses/by/1-0/
+
+───────────────────────────────────────────────
+
+Terrain, surface textures and lighting
+
+USGS 3D Elevation Program, U.S. Geological Survey. Public domain.
+Modified elevation samples from USGS_13_n36w122 and USGS_13_n37w122.
+https://www.usgs.gov/3d-elevation-program
+
+DaySkyHDRI012B by ambientCG.com. CC0 1.0.
+Upper hemisphere cropped, logarithmically encoded and relit with dynamic 3D clouds.
+https://ambientcg.com/view?id=DaySkyHDRI012B
+https://docs.ambientcg.com/license/
+
+Surface and outcrop scans by Poly Haven, adapted for real-time rendering. CC0 1.0.
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+https://polyhaven.com/a/asphalt_02
+https://polyhaven.com/a/aerial_asphalt_01
+https://polyhaven.com/a/gravelly_sand
+https://polyhaven.com/a/rocks_ground_09
+https://polyhaven.com/a/concrete_wall_007
+https://polyhaven.com/a/rough_wood
+https://polyhaven.com/a/metasequoia_bark
+https://polyhaven.com/a/leafy_grass
+https://polyhaven.com/a/dry_ground_rocks
+https://polyhaven.com/a/marble_cliff_02
+https://polyhaven.com/a/coast_sand_02
+https://polyhaven.com/a/coast_land_rocks_01
+https://polyhaven.com/a/boulder_01
+https://polyhaven.com/a/namaqualand_boulder_04
+https://polyhaven.com/a/rock_face_01
+https://polyhaven.com/a/rock_face_02
+https://polyhaven.com/a/white_stucco_02
+https://polyhaven.com/a/clay_roof_tiles_02
+https://polyhaven.com/a/roof_slates_03
+https://polyhaven.com/a/weathered_plank_siding
+https://polyhaven.com/a/stacked_stone_wall
+https://polyhaven.com/a/brick_wall_09
+https://polyhaven.com/a/wood_planks_grey
+https://polyhaven.com/a/brushed_concrete_03
+https://polyhaven.com/a/concrete_floor
+https://polyhaven.com/a/gravel
+
+───────────────────────────────────────────────
+
+three.js
+https://threejs.org/
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+───────────────────────────────────────────────
+
+meshoptimizer
+https://github.com/zeux/meshoptimizer
+
+The MIT License
+
+Copyright (C) 2016-2026, by Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+Original Pacific 126 code only
+
+MIT License
+
+Copyright (c) 2026 bentdoai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

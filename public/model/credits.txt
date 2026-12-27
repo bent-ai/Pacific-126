@@ -1,0 +1,21 @@
+Porsche 911 GT3 2022 by kevin (ケビン) / @sohyalebret
+https://sketchfab.com/3d-models/porsche-911-gt3-2022-39df8be273464c6980171f5758bfde97
+https://sketchfab.com/sohyalebret
+
+The model and textures are adapted under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+
+Changes for Pacific GT3 include metric scaling, corrected axes, isolated steering,
+pedals, shift paddles and display surfaces, PBR materials, rounded controls,
+fitted inner panels, removal of redundant screen imagery, baked ambient occlusion,
+mesh simplification, batching and compression.
+
+The source file was obtained through TexVerse by Yibo Zhang, Li Zhang, Rui Ma
+and Nan Cao (2025). The database is published under Open Data Commons Attribution.
+https://huggingface.co/datasets/YiboZhang2001/TexVerse
+https://opendatacommons.org/licenses/by/1-0/
+
+This is an independent visualization. No affiliation with or endorsement by
+Porsche, the artist or the archive is implied. All trademarks belong to their
+respective owners.
+The cockpit edition omits the hidden exterior group and uses lossless packing.

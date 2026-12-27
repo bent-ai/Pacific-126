@@ -1,0 +1,11 @@
+gt3.webp contains two projections of rear bodywork and trim from
+Porsche 911 GT3 2022 by kevin (ケビン) / @sohyalebret.
+https://sketchfab.com/3d-models/porsche-911-gt3-2022-39df8be273464c6980171f5758bfde97
+
+The original model is licensed under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+The adaptation scales and reorients the source geometry, smooths the normals,
+adds rear stone guards and encodes projected normals, finish masks, depth
+and coverage into a WebP texture.
+See ../model/credits.txt for the TexVerse archive credit and source details.

@@ -1,0 +1,25 @@
+Porsche 911 GT3 (992) engine recordings
+
+The engine samples in gt3.wav are adaptations of the following recordings.
+Both are licensed under Creative Commons Attribution 3.0 Unported.
+https://creativecommons.org/licenses/by/3.0/
+
+Acceleration, deceleration and gear changes
+
+Porsche 911 GT3 992 Insane sound
+Mr.Alexandre, 26 June 2022
+https://www.youtube.com/watch?v=PqvY5ONBjxw
+https://commons.wikimedia.org/wiki/File:Porsche_992_-_engine_and_exhaust_sound_%28YouTube_PqvY5ONBjxw%29.opus
+
+Idle, recorded with an aftermarket exhaust
+
+Porsche 992 GT3 Idle Revving w/ Valvetronic Fi EXHAUST Catback X Do It Racing
+FiExhaust, via CARSMANIA, 11 February 2022
+https://www.youtube.com/watch?v=d62PjBvHilI
+https://www.youtube.com/watch?v=-ZK8A1PT-4k
+https://commons.wikimedia.org/wiki/File:Porsche_911_GT3_%28992%29_with_Fi_Exhaust_-_engine_and_exhaust_sound_%28YouTube_-ZK8A1PT-4k%29.opus
+
+The adaptations isolate engine sounds, mix to mono, align firing cycles,
+adjust pitch, timing, EQ and levels, crossfade loop boundaries and resample.
+The game mixes the exterior recordings into a simulated cabin.
+Use of the recordings does not imply endorsement by their authors.

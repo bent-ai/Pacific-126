@@ -1,0 +1,162 @@
+#driveHud {
+  --accent: #ffcf44;
+  --lower: max(18px, env(safe-area-inset-bottom));
+  font: 500 0.875rem/1.2 system-ui, sans-serif;
+  pointer-events: none;
+  user-select: none;
+  color: #fff;
+}
+#driveHud .route-strip {
+  position: fixed;
+  left: 50%;
+  top: max(9px, calc(env(safe-area-inset-top) + 5px));
+  transform: translateX(-50%);
+  width: min(300px, 44vw);
+}
+#driveHud .route-readout {
+  display:flex;
+  justify-content:center;
+  align-items:baseline;
+  gap:5px;
+  font-size:.8125rem;
+  line-height:1.25;
+  letter-spacing:.015em;
+  font-variant-numeric:tabular-nums;
+  margin-bottom:6px;
+  text-shadow:0 1px 3px #000, 0 0 5px #000a;
+}
+#driveHud .route-readout b { font-weight:650; }
+#driveHud .route-readout span { color:#f0f1f3; }
+#driveHud .route-track {
+  height: 3px;
+  background: #15181f73;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #ffffff38, 0 1px 4px #0004;
+}
+#driveHud .route-fill {
+  position: relative;
+  background: var(--accent);
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+}
+#driveHud .route-fill::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #16191ea6;
+}
+#driveHud .drive-rate {
+  position:fixed;
+  right:max(22px, env(safe-area-inset-right));
+  bottom:var(--lower);
+  width:160px;
+  padding:9px 12px 11px;
+  border-radius:8px;
+  background:#0b0e13cc;
+  box-shadow:0 2px 8px #0002;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .28s ease .2s, visibility 0s linear .48s;
+}
+#driveHud .drive-rate.active {
+  opacity:1;
+  visibility:visible;
+  transition:opacity .16s ease;
+}
+#driveHud .rate-caption { display:flex; align-items:baseline; justify-content:space-between; }
+#driveHud .rate-caption b { font-variant-numeric:tabular-nums; color:var(--accent); font-weight:650; }
+#driveHud .rate-track { margin-top:8px; height:3px; overflow:hidden; border-radius:3px; background:#ffffff40; }
+#driveHud .rate-track i { display:block; height:100%; background:var(--accent); transform-origin:left; transform:scaleX(0); }
+body.phone #driveHud .drive-rate { bottom:calc(var(--lower) + clamp(52px,9vw,96px) + 14px); }
+@media (pointer:coarse) {
+  #driveHud .drive-rate { bottom:calc(var(--lower) + clamp(52px,9vw,96px) + 14px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  #driveHud .drive-rate, #driveHud .drive-rate.active { transition:none; }
+}
+#driveHud .drive-keys {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: linear-gradient(165deg, #161a20e6, #080b10d9);
+  border: 1px solid #ffffff2b;
+  box-shadow: 0 3px 14px #0003;
+  border-radius: 10px;
+  animation: drive-keys-fade 320ms ease-in 3680ms forwards;
+  bottom: var(--lower);
+  display:flex;
+  align-items:center;
+  gap:clamp(12px,1.45vw,24px);
+  padding:10px 15px;
+  color:#ecedf1;
+}
+@keyframes drive-keys-fade { to { opacity:0; } }
+@media (prefers-reduced-motion:reduce) {
+  #driveHud .drive-keys { animation:none; }
+}
+#driveHud .drive-keys span { display:flex; align-items:center; gap:6px; }
+#driveHud kbd {
+  font: 650 0.8125rem/1 system-ui, sans-serif;
+  display:grid;
+  place-items:center;
+  min-width:25px;
+  height:25px;
+  padding:0 6px;
+  color:white;
+  background:#ffffff15;
+  border:1px solid #ffffff54;
+  border-bottom-width:2px;
+  border-radius:5px;
+}
+#driveHud kbd + kbd { margin-left:-3px; }
+#driveHud kbd.down { background:var(--accent); color:#121418; border-color:var(--accent); transform:translateY(1px); }
+body.showing-keys #steerTrack { bottom:max(82px, calc(env(safe-area-inset-bottom) + 64px)); }
+body #modeNotice { top:max(48px, calc(env(safe-area-inset-top) + 44px)); }
+body:is(.pcm-active,.qa,.hud-off) #driveHud,
+body:has(dialog[open]:not(.docked)) #driveHud,
+body.hud-off :is(#steerTrack,#fps,#modeNotice),
+body.hud-off:not(.phone) #gearMenu,
+body.phone #driveHud .drive-keys { display:none; }
+@media (max-width:860px) { #driveHud .drive-keys .wide { display:none; } }
+@media (max-width:740px) { #driveHud .drive-keys .extra { display:none; } }
+@media (max-width:600px) {
+  #driveHud .drive-keys { display:grid; grid-template-columns:repeat(3,auto); gap:6px 14px; padding:7px 10px; }
+
+  body.showing-keys #steerTrack { bottom:106px; }
+}
+@media (max-height:500px) {
+
+
+  #driveHud .drive-keys { bottom:max(5px,env(safe-area-inset-bottom)); padding-block:5px; }
+}
+@media (pointer:coarse) {
+  #driveHud .drive-keys { display:none; }
+  body.hud-off:not(.phone) #gearMenu { display:grid; }
+}
+
+#settings .drive-weather {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  padding-bottom:14px;
+  margin-bottom:14px;
+  border-bottom:1px solid #ffffff21;
+}
+#settings .drive-weather .toggle { margin:0; min-height:30px; gap:7px; justify-content:flex-start; }
+#settings .drive-weather input { margin-left:auto; flex:none; }
+#settings .drive-weather svg { color:#c1c6cb; flex:none; }
+#settings .drive-weather label:has(:checked) svg { color:var(--accent); }
+#settings #daylight:disabled { opacity:.48; }
+@media(max-width:620px),(max-height:500px) {
+ #settings .drive-weather { gap:10px; padding-bottom:7px; margin-bottom:9px; }
+ #settings .drive-weather .toggle { gap:5px; }
+}
+@media(max-width:500px) and (orientation:landscape) { #settings .drive-weather svg {display:none} }

@@ -1,0 +1,56 @@
+/traffic/v1/*
+  Cache-Control: public, max-age=31536000, immutable
+/model/cockpit-v1.bin
+  Cache-Control: public, max-age=31536000, immutable
+/hands/grip-v1.bin
+  Cache-Control: public, max-age=31536000, immutable
+/legs/driver-v1.bin
+  Cache-Control: public, max-age=31536000, immutable
+/road/*
+  Cache-Control: public, max-age=604800
+/terrain/*
+  Cache-Control: public, max-age=604800
+/trees/*
+  Cache-Control: public, max-age=604800
+/sky/*
+  Cache-Control: public, max-age=604800
+/clouds/*
+  Cache-Control: public, max-age=604800
+/vessels/*
+  Cache-Control: public, max-age=604800
+/grass/*
+  Cache-Control: public, max-age=604800
+/bridges/*
+  Cache-Control: public, max-age=604800
+/props/*
+  Cache-Control: public, max-age=604800
+/glass/*
+  Cache-Control: public, max-age=604800
+/settlement/*
+  Cache-Control: public, max-age=604800
+/wheel/*
+  Cache-Control: public, max-age=604800
+/mirrors/*
+  Cache-Control: public, max-age=604800
+/cabin/*
+  Cache-Control: public, max-age=604800
+/ocean/*
+  Cache-Control: public, max-age=604800
+/pcm/*
+  Cache-Control: public, max-age=604800
+/traffic/finish/*
+  Cache-Control: public, max-age=604800
+/hands/grain.webp
+  Cache-Control: public, max-age=604800
+/hands/relief.webp
+  Cache-Control: public, max-age=604800
+/legs/twill.webp
+  Cache-Control: public, max-age=604800
+/legs/weft.webp
+  Cache-Control: public, max-age=604800
+/sound/gt3.json
+  Cache-Control: public, max-age=604800
+/sound/gt3.wav
+  Cache-Control: public, max-age=604800
+/model/gt3-profile.webp
+  Cache-Control: public, max-age=604800
